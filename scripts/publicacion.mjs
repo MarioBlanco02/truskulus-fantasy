@@ -16,11 +16,12 @@ async function tabla(nombre, cols) {
   return r.json();
 }
 
-const [events, votes, injuries, jornadas] = await Promise.all([
+const [events, votes, injuries, jornadas, members] = await Promise.all([
   tabla("events", "jornada,player_id,kind,qty,by_member"),
   tabla("votes", "jornada,voter,first,second,third"),
   tabla("injuries", "player_id,since,until"),
   tabla("jornadas", "jornada,kickoff"),
+  tabla("members", "player_id,photo"),                 // fotos que han subido los propios jugadores
 ]);
 
 const browser = await chromium.launch();
@@ -29,10 +30,11 @@ page.on("pageerror", (e) => console.error("error en la página:", e.message));
 await page.goto("file://" + path.resolve("site-local/index.html"));
 await page.waitForFunction(() => typeof compute === "function" && document.getElementById("app").innerHTML.length > 0);
 
-const resultado = await page.evaluate(async ({ events, votes, injuries, jornadas }) => {
+const resultado = await page.evaluate(async ({ events, votes, injuries, jornadas, members }) => {
   CLOUD = true;                                            // activa el plazo real de la votación
   if (events.length) EVENTS = events;
   VOTES = votes;
+  members.forEach((x) => { if (x.photo) S.photos[x.player_id] = x.photo; });
   if (injuries.length) INJ = injuries;
   JK = {}; jornadas.forEach((j) => { JK[j.jornada] = new Date(j.kickoff).getTime(); });
   compute();
@@ -43,7 +45,7 @@ const resultado = await page.evaluate(async ({ events, votes, injuries, jornadas
   out.archivos[`instagram-J${j}-las-dos.png`] = (await instaImage(j)).url;
   for (const r of mejores) out.archivos[`instagram-${norm(r.p.n).replace(/\W+/g, "-")}-J${j}.png`] = (await cardPost(r, j)).url;
   return out;
-}, { events, votes, injuries, jornadas });
+}, { events, votes, injuries, jornadas, members });
 await browser.close();
 
 if (!resultado) { console.log("No hay cartas que publicar todavía."); process.exit(0); }

@@ -134,6 +134,16 @@ def main(out):
         fotos[str(p["userId"])] = image_uri(pub.get("photoUrl"), 128)
     for p in players:
         p.pop("foto", None)
+    # La liga puede dejar de publicar fotos o escudos: se conservan los que ya teníamos guardados en el archivo de salida
+    try:
+        with open(out, encoding="utf-8") as f:
+            previo = json.load(f)
+    except (OSError, ValueError):
+        previo = {}
+    for nuevo, antiguo in ((fotos, previo.get("fotos", {})), (logos, previo.get("escudos", {}))):
+        for k, v in antiguo.items():
+            if v and not nuevo.get(k):
+                nuevo[k] = v
     data = {"actualizado": datetime.now(timezone.utc).isoformat(timespec="minutes"), "equipo": team["header"]["name"], "eventoId": EVENT_ID, "equipoId": TEAM_ID,
             "jugadores": players, "partidos": matches, "estadisticas": stats,
             "clasificacion": standings, "grupo": group["groupName"], "escudos": logos, "fotos": fotos}
