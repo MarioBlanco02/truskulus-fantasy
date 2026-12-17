@@ -854,8 +854,10 @@ function instaCaption(j){
     const g=r.x.goles, a=r.x.asist, t=[];
     if(g) t.push(g===1?"marcó un gol":g===2?"firmó un doblete":g===3?"firmó un triplete":"marcó "+g+" goles");
     if(a) t.push((g?"repartió ":"dio ")+(a===1?"una asistencia":a+" asistencias"));
-    if(r.x.ev.includes("MVP")) t.push("fue el MVP según la votación del equipo");
-    return (t.length?listaES(t)+" y sumó ":"disputó el partido y sumó ")+r.x.pts+" puntos";
+    if(r.x.ev.includes("MVP")){const vb=voteBonus(j), compartido=vb&&[...vb.values()].filter(v=>v.lugar===1).length>1;
+      t.push(compartido?"compartió el MVP según la votación del equipo":"fue el MVP según la votación del equipo")}
+    t.push("sumó "+r.x.pts+" puntos");
+    return t.length>1?listaES(t):"disputó el partido y "+t[0];
   };
   const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===1?" Destacado del partido.":""));
   const otros=rows.filter(r=>r.x.goles&&!best.some(b=>b.p.id===r.p.id)).map(r=>(r.p.j.alias||r.p.full)+(r.x.goles>1?" ("+r.x.goles+")":""));
