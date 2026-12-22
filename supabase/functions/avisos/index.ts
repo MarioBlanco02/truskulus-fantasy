@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     const c = await config(), token = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
     if (req.headers.get("x-avisos") !== c.secreto) {                 // desde la app: un aviso de prueba, solo para quien lo pide
       const { data } = await db.auth.getUser(token); if (!data?.user) return res({ error: "sin permiso" }, 401);
-      const r = await manda(data.user.id, { t: "Avisos activados", b: "Te avisaremos para hacer tu 7, votar y abrir tus cartas.", u: "", g: "prueba" }, c.claves);
+      const r = await manda(data.user.id, { t: "¡Enhorabuena, ya tienes la app!", b: "Te avisaremos para hacer tu 7, votar al MVP y abrir tus cartas.", u: "", g: "prueba" }, c.claves);
       return res({ enviados: r.filter((s) => s >= 200 && s < 300).length });
     }
     const { data: pend, error } = await db.rpc("avisos_pendientes"); if (error) throw error;

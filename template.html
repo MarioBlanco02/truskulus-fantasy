@@ -690,7 +690,7 @@ function avisos(){
     if(best.length) out.push({c:"verde",i:"carta",t:"Tienes un sobre de la J"+j,d:mia?"Pista: una de las cartas es tuya.":"Ábrelo para ver quién ha sacado carta.",b:"Abrir",a:`data-vercartas="${j}"`,info:true});
   }
   const me=yo&&byId(yo); if(CLOUD&&me&&!recorteDe(me)&&!S.photos[yo]&&!(DATA.fotos&&DATA.fotos[yo])) out.push({c:"",i:"foto",t:"Sube tu foto",d:"Sin ella, tu carta sale solo con tu dorsal.",b:"Subir",a:`data-player="${yo}"`});
-  if(CLOUD&&me&&!guardado("nomovil")&&!avisosOn()&&(puedeAvisar()||IOS||!instalada())&&/Android|iP(hone|ad|od)/.test(navigator.userAgent)) out.push({c:"verde",i:"campana",t:instalada()?"Activa los avisos":"Instala la app y activa los avisos",d:"Te recordamos hacer tu 7 y votar.",b:"Ver",a:'data-act="movil"'});
+  if(CLOUD&&me&&(instalada()||!guardado("nomovil"))&&!avisosOn()&&(puedeAvisar()||IOS||!instalada())&&/Android|iP(hone|ad|od)/.test(navigator.userAgent)) out.push({c:"verde",i:"campana",t:instalada()?"Activa los avisos":"Instala la app y activa los avisos",d:"Te recordamos hacer tu 7 y votar.",b:"Ver",a:'data-act="movil"'});
   return out.sort((a,b)=>["rojo","","verde"].indexOf(a.c)-["rojo","","verde"].indexOf(b.c));
 }
 const avisoHtml=v=>`<button class="aviso ${v.c}" ${v.a}><span class="tj">${IC[v.i]}</span><span class="grow"><b>${v.t}</b><span class="sub">${v.d}</span></span><span class="ir">${v.b}</span></button>`;
@@ -747,6 +747,8 @@ document.addEventListener("click",e=>{
   if(d.act==="avisos") openAvisos();
   else if(d.act==="movil"){guardado("nomovil","1");openMovil()}
   else if(d.act==="instalar") instalarApp();
+  else if(d.act==="pruebaaviso") pruebaAviso();
+  else if(d.act==="luegoavisos"){guardado("despues","1");sheet("")}
   else if(d.act==="activaravisos") activarAvisos();
   else if(d.act==="quitaravisos") quitarAvisos().then(()=>{toast("Avisos desactivados");openMovil()});
   else if(d.tab){tab=d.tab;sheet("");render();window.scrollTo(0,0)}
@@ -855,7 +857,7 @@ document.addEventListener("submit",async e=>{
   let r=claimed?await sb.auth.signInWithPassword(creds):await sb.auth.signUp({...creds,options:{data:{player_id:pid}}});
   if(!r.error&&!r.data.session) r=await sb.auth.signInWithPassword(creds);
   if(r.error){authErr=claimed?"PIN incorrecto.":"No se pudo crear el acceso: "+r.error.message;sheet(joinSheet(pid));return}
-  await loadCloud(); sheet(""); render(); abreDesdeAviso(); repasaAvisos();
+  await loadCloud(); sheet(""); render(); abreDesdeAviso(); repasaAvisos(); bienvenida();
 });
 async function logout(){await quitarAvisos();await sb.auth.signOut();ME=null;S.slots=[];S.cap=null;S.locked=false;CLAIMED=(await sb.rpc("claimed_players")).data||[];sheet("");render()}
 async function loadCloud(){
@@ -980,7 +982,7 @@ async function cloudStart(){
     CLAIMED=(await sb.rpc("claimed_players")).data||[];
     const{data:{session}}=await sb.auth.getSession(); if(session) await loadCloud();
   }catch(err){console.warn(err);toast("Sin conexión con el servidor")}
-  booting=false; render(); abreDesdeAviso(); repasaAvisos(); setTimeout(prepararCartas,2500);
+  booting=false; render(); abreDesdeAviso(); repasaAvisos(); bienvenida(); setTimeout(prepararCartas,2500);
 }
 let cerrado=closed();
 setInterval(()=>{if(document.hidden)return;const c=document.getElementById("cd");if(c)rodar(c,countdown());if(!cerrado&&closed()){cerrado=true;render()}},1000);
