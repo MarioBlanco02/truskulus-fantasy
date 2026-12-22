@@ -849,11 +849,23 @@ async function hydrateCards(){
     cardImage(r,j).then(c=>{if(el.isConnected)el.innerHTML=`<img src="${c.url}" alt="Carta de ${r.p.n}">`});
   }
 }
+const TONOS = {
+  "IF":{g:["Jornada de las buenas: tres puntos a la saca.","Así se empieza la semana: con una victoria."],e:["Un punto que sabe a poco, o a mucho, según a quién le preguntes.","Reparto de puntos y a seguir."],p:["Tropiezo, pero la plantilla sigue en forma.","Toca aprender y volver a la carga."],mvp:"En forma como pocos.",des:"Para enmarcar.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente?",tags:""},
+  "NAVIDAD":{g:["Regalo adelantado de Navidad: tres puntos bajo el árbol.","Con la victoria, el turrón sabe mejor."],e:["Empate navideño: un punto para cada uno y nadie se queda sin turrón.","Reparto de regalos: un puntito para cada equipo."],p:["Esta vez Papá Noel se equivocó de equipo.","Carbón por hoy, pero el año que viene nos lo cobramos."],mvp:"Su regalo: una carta bajo el árbol.",des:"Otro paquete más para el árbol.",cierre:"Feliz Navidad desde el Truskulus. ¿Quién será el próximo en abrir regalo?",tags:" #NavidadFutbolera"},
+  "HALLOWEEN":{g:["Susto para el rival: victoria de las que dan miedo.","Noche de terror para ellos y de gloria para nosotros."],e:["Ni vivos ni muertos: empate de zombi.","Un empate de los que se arrastran por el campo."],p:["Derrota de película de miedo, pero el equipo sigue vivo.","Se nos apareció el fantasma del mal día."],mvp:"Una carta de terror para los defensas rivales.",des:"Otro que da miedo.",cierre:"Cada jornada, los mejores del Truskulus salen de su ataúd con carta nueva. ¿Quién será el siguiente?",tags:" #HalloweenFutbolero"},
+  "GRAN DUELO":{g:["Duelo de gigantes y nos lo llevamos.","Contra uno de los de arriba, y con premio."],e:["Duelo de gigantes que acaba en tablas.","Frente a uno de los grandes, un punto de respeto."],p:["Duelo de gigantes: esta vez tocó caer, pero de pie.","Contra uno de los grandes no salió, pero seguimos creciendo."],mvp:"Se agigantó en el duelo.",des:"También creció en los partidos grandes.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente en un partido grande?",tags:" #GranDuelo"},
+  "GOLEADA":{g:["¡Goleada! El marcador se puso en llamas.","Lluvia de goles: hoy el marcador pedía más hojas."],e:["Con tantos goles, el empate hasta sorprende.","Festival de goles, aunque no alcanzó para ganar."],p:["Con tantos goles, que aun así se escapara tiene mérito.","Partido loco: goles para todos."],mvp:"Encendió la fiesta.",des:"Otro que apretó el acelerador.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente en celebrar?",tags:" #Goleada"},
+  "SAN VALENTÍN":{g:["Amor del bueno: tres puntos para el corazón.","Hoy el fútbol nos correspondió."],e:["Amor a medias: un punto para cada uno.","Una relación complicada, la de este empate."],p:["Hoy el amor no fue correspondido, pero seguimos enamorados.","Fútbol y desamor: pasa en las mejores familias."],mvp:"Se ganó el corazón de la afición.",des:"Otro flechazo.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente flechazo?",tags:" #SanValentín"},
+  "PRIMAVERA":{g:["Florecen los goles y las victorias.","La primavera llegó con tres puntos."],e:["Empate primaveral: ni frío ni calor.","Un puntito de temporada: nada que alergia."],p:["Primavera aguada, pero ya saldrá el sol.","Chaparrón de esos que pasan."],mvp:"Su mejor momento: pleno florecer.",des:"También en flor.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente en florecer?",tags:" #Primavera"},
+  "BLACK FRIDAY":{g:["Black Friday de los buenos: tres puntos en oferta.","Hoy el marcador estaba rebajado a nuestro favor."],e:["Oferta de un punto por equipo.","Un punto para cada uno: mitad de precio."],p:["Hoy no hubo descuento en defensa, pero ya llegarán las rebajas.","El viernes negro nos tocó de verdad."],mvp:"Un fichaje de oferta.",des:"Precio de ganga, calidad de primera.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente en la oferta del día?",tags:" #BlackFriday"},
+  "REYES":{g:["Los Reyes Magos nos dejaron tres puntos.","Regalo de Reyes: victoria."],e:["Empate de Reyes: un punto para cada rey.","Ni regalo ni carbón: empate."],p:["Hoy los Reyes se retrasaron, pero llegarán.","Carbón de Reyes, pero con ganas de revancha."],mvp:"Un regalo digno de Reyes.",des:"Otro regalo más.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente rey?",tags:" #Reyes"},
+  "FIN DE TEMPORADA":{g:["Se acaba la liga, no el hambre: victoria.","Cerrando la temporada con buen sabor."],e:["Último empate de la temporada y a pensar en verano.","Un punto para cerrar con calma."],p:["Se acaba la liga, pero quedan ganas de revancha.","Una derrota para el recuerdo… y para aprender."],mvp:"Un cierre de temporada de los buenos.",des:"Otro para el álbum del año.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el último en sacarla esta temporada?",tags:" #FinDeTemporada"}
+};
 const listaES=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const EMOJI={"IF":"⚽","HALLOWEEN":"🎃","NAVIDAD":"🎄","REYES":"👑","SAN VALENTÍN":"❤️","PRIMAVERA":"🌷","BLACK FRIDAY":"🖤","FIN DE TEMPORADA":"🏆","GOLEADA":"🔥","GRAN DUELO":"⚡","EQUIPO DE LA TEMPORADA":"🏆"};
 function instaCaption(j){
   const m=matchOf(j), best=entriesFor(j), ed=editionFor(j), hogar=m.esLocal, gf=hogar?m.golesLocal:m.golesVisitante, gc=hogar?m.golesVisitante:m.golesLocal;
-  const sinVotos=!voteTally(j).length;
+  const sinVotos=!voteTally(j).length, tono=TONOS[ed.label]||TONOS["IF"];
   const dif=gf-gc, rows=P.map(p=>({p,x:p.log.find(l=>l.m.jornada===j)})).filter(r=>r.x&&!r.x.ausente&&!r.x.lesion), em=EMOJI[ed.label]||"⚽";
   const goles=n=>n===1?"1 gol":n+" goles", titulo=dif>=4?"Victoria contundente":dif>0?"Victoria":dif===0?"Empate":"Derrota";
   const marcador=m.local+" "+m.golesLocal+" - "+m.golesVisitante+" "+m.visitante;
@@ -866,7 +878,7 @@ function instaCaption(j){
     t.push("sumó "+r.x.pts+" puntos");
     return t.length>1?listaES(t):"disputó el partido y "+t[0];
   };
-  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(CARD_ORG.includes(j)?(i===0?" MVP del partido.":" Destacado del partido."):i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===0&&sinVotos?" MVP del partido.":i===1?" Destacado del partido.":""));
+  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(CARD_ORG.includes(j)?(i===0?" MVP del partido.":" Destacado del partido."):i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===0&&sinVotos?" MVP del partido.":i===1?" Destacado del partido.":"")+" "+(i===0?tono.mvp:tono.des));
   const otros=rows.filter(r=>r.x.goles&&!best.some(b=>b.p.id===r.p.id)).map(r=>(r.p.j.alias||r.p.full)+(r.x.goles>1?" ("+r.x.goles+")":""));
   const ataque=gf>0?"El equipo firmó "+goles(gf)+(otros.length?" y también "+(otros.length===1?"marcó ":"marcaron ")+listaES(otros)+".":"."):"";
   const defensa=gc===0?"Y sin encajar: portería a cero.":(gc<=2&&dif>=2)?"Además, solo "+goles(gc)+" encajados.":"";
@@ -874,14 +886,15 @@ function instaCaption(j){
   const sig=UPCOMING[0], proximo=sig?"Próxima parada: Jornada "+sig.jornada+" ante "+(sig.esLocal?sig.visitante:sig.local)+", el "+dfmt(sig.fecha,{weekday:"long",day:"numeric",month:"long"}).replace(", "," ")+".":"";
   const empatados=best.length?rows.filter(r=>r.x.pts===best[0].x.pts).map(r=>r.p.j.alias||r.p.full):[];
   const nota=(CARD_ORG.includes(j)||j>=CARD_SIN_CARTA_DESDE)&&empatados.length>best.length?"Hubo "+empatados.length+" jugadores empatados a "+best[0].x.pts+" puntos ("+listaES(empatados)+")"+(j>=CARD_SIN_CARTA_DESDE?": en los empates tienen prioridad quienes aún no habían sacado carta.":"."):"";
+  const bromaRes=(dif>0?tono.g:dif===0?tono.e:tono.p)[j%2];
   const dos=best.length>1?(CARD_ORG.includes(j)||sinVotos?"Las dos cartas de la jornada:":"Las dos cartas de la jornada, el más votado por el equipo y el destacado del partido:"):"La carta de la jornada es para";
   const bloques=[
     em+" CARTAS "+(ed.label==="IF"?"IF":ed.label)+" · JORNADA "+j+" "+em,
-    titulo+": "+marcador+".\n"+[ataque,defensa].filter(Boolean).join(" "),
+    titulo+": "+marcador+". "+bromaRes+"\n"+[ataque,defensa].filter(Boolean).join(" "),
     best.length?dos+"\n"+premiados.join("\n")+(nota?"\n"+nota:""):"",
     [voto,proximo].filter(Boolean).join("\n"),
-    "Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente?",
-    "#TruskulusFC #LigaEliteFutbol #Futbol7 #FantasyTruskulus"
+    tono.cierre,
+    "#TruskulusFC #LigaEliteFutbol #Futbol7 #FantasyTruskulus"+tono.tags
   ];
   return bloques.filter(Boolean).join("\n\n");
 }

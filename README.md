@@ -30,6 +30,10 @@ Las cartas se revelan solas cuando cierra la votación del MVP (hasta entonces s
 
 Cada miércoles a las 19:00 UTC (después de cerrarse la votación) el flujo `publicacion.yml` genera las imágenes 4:5 de las cartas y el texto para Instagram con `scripts/publicacion.mjs`, los guarda como *artifact* de la ejecución y abre una incidencia en el repositorio con el texto. Solo lo ve quien tenga acceso al repositorio (tú), y GitHub te avisa por correo. También se puede lanzar a mano desde *Actions → Publicación semanal de cartas → Run workflow*.
 
+## Tono de los textos de Instagram
+
+Cada edición tiene su propio tono con bromas generales (`TONOS` en `template.html`): una frase según el resultado (victoria, empate o derrota), un guiño en cada carta, el cierre y un hashtag de la edición. Los datos del partido siguen siendo reales; las bromas no afirman nada sobre lo que pasó en el campo.
+
 ## Fotos y escudos
 
 La liga ya no publica las fotos de los jugadores (la API devuelve `photoUrl` vacío desde diciembre). `scrape.py` conserva las imágenes que ya estaban guardadas en `data.json` cuando la liga no da nuevas, y las fotos que suben los propios jugadores desde su ficha (Supabase) tienen prioridad y también salen en las cartas de Instagram. Los archivos de la publicación semanal se guardan 90 días.
