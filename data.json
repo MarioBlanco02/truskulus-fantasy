@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T18:13+00:00",
+ "actualizado": "2026-12-22T18:35+00:00",
  "equipo": "Truskulus FC",
  "eventoId": 302,
  "equipoId": 1092,
@@ -245,7 +245,8 @@
    "golesLocal": 2,
    "golesVisitante": 2,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 6
   },
   {
    "matchId": 11942,
@@ -261,7 +262,8 @@
    "golesLocal": 2,
    "golesVisitante": 8,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 11
   },
   {
    "matchId": 11949,
@@ -277,7 +279,8 @@
    "golesLocal": 3,
    "golesVisitante": 3,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 9
   },
   {
    "matchId": 11956,
@@ -293,7 +296,8 @@
    "golesLocal": 3,
    "golesVisitante": 1,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 1
   },
   {
    "matchId": 11963,
@@ -309,7 +313,8 @@
    "golesLocal": 2,
    "golesVisitante": 7,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 2
   },
   {
    "matchId": 11969,
@@ -325,7 +330,8 @@
    "golesLocal": 3,
    "golesVisitante": 0,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 8
   },
   {
    "matchId": 11974,
@@ -341,7 +347,8 @@
    "golesLocal": 5,
    "golesVisitante": 7,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 3
   },
   {
    "matchId": 11979,
@@ -357,7 +364,8 @@
    "golesLocal": 3,
    "golesVisitante": 4,
    "descansa": false,
-   "estado": 5
+   "estado": 5,
+   "puestoRival": 10
   },
   {
    "matchId": 11928,
