@@ -109,15 +109,14 @@ function dorsoHtml(q){
   const lin=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
   let tit, filas;
   if(x){const[id,rival]=rivalDe(x.m),[gf,gc]=golesDe(x.m); tit=`<span class="cab">${crest(id,rival,32)}<span><b>${gf>gc?"Victoria":gf===gc?"Empate":"Derrota"} ${gf}-${gc}</b>${rival}</span></span>`; filas=x.parts.map(([a,b])=>lin(a,b?fmt(b):"0")).join("")+`<div class="tot"><span>Puntos en la J${q.j}</span><b>${fmt(x.pts)}</b></div>`}
-  else if(q.r.hito){const js=q.r.js.map(j=>p.log.find(l=>l.m.jornada===j)).filter(Boolean); tit=`<span class="cab"><span><b>${ed.titulo}</b>${q.r.hito} cartas en la temporada</span></span>`; filas=js.map(l=>lin("J"+l.m.jornada+" contra "+rivalDe(l.m)[1],fmt(l.pts))).join("")+`<div class="tot"><span>Puntos en total</span><b>${fmt(sum(js.map(l=>l.pts)))}</b></div>`}
   else {tit=`<span class="cab"><span><b>${ed.titulo}</b>Temporada 2026/27</span></span>`; filas=[...log].sort((a,b)=>b.pts-a.pts).slice(0,5).map(l=>lin("J"+l.m.jornada+" contra "+rivalDe(l.m)[1],fmt(l.pts))).join("")+`<div class="tot"><span>Puntos en total</span><b>${fmt(p.fant)}</b></div>`}
   // puntos de las últimas jornadas; la de esta carta, resaltada. Si el desglose es largo, se deja sitio al desglose
-  const ult=log.slice(-8), max=Math.max(6,...ult.map(l=>l.pts)), propias=q.r.hito?q.r.js:[q.j], renglones=(filas.match(/<div/g)||[]).length;
-  const barras=ult.length>1&&renglones<5?`<div class="barras" aria-label="Puntos por jornada">${ult.map(l=>`<div class="${propias.includes(l.m.jornada)?"esta":""}"><b>${l.lesion?"":l.pts}</b><i style="height:calc(${Math.round(clamp(l.pts,0,max)/max*36)+3}*var(--u))"></i><span>J${l.m.jornada}</span></div>`).join("")}</div>`:"";
-  const dato=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
-  return `<div class="cara dorso" aria-hidden="true" style="--f1:${ed.foil[1]};--f2:${ed.foil[2]};--f3:${ed.foil[3]};--fr:${ed.franja};--ti:${ed.tinta}"><div class="dentro">
+  const ult=log.slice(-8), max=Math.max(6,...ult.map(l=>l.pts)), h=hitoDe(p,q.j), renglones=(filas.match(/<div/g)||[]).length;
+  const barras=ult.length>1&&renglones<(h?4:5)?`<div class="barras" aria-label="Puntos por jornada">${ult.map(l=>`<div class="${l.m.jornada===q.j?"esta":""}"><b>${l.lesion?"":l.pts}</b><i style="height:calc(${Math.round(clamp(l.pts,0,max)/max*36)+3}*var(--u))"></i><span>J${l.m.jornada}</span></div>`).join("")}</div>`:"";
+  const fo=(h||ed).foil, dato=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
+  return `<div class="cara dorso" aria-hidden="true" style="--f1:${fo[1]};--f2:${fo[2]};--f3:${fo[3]};--fr:${ed.franja};--ti:${ed.tinta}"><div class="dentro">
     <div class="quien"><b>${p.n}</b><span>Dorsal ${p.num}, ${p.pos.map(k=>POS[k].toLowerCase()).join(" y ")}</span></div>
-    ${tit}<div class="lineasd" style="--pl:${renglones>6?1.2:3}">${filas}</div>${barras}
+    ${h?`<span class="disti" style="background:${h.franja};color:${h.tinta};border-color:${h.foil[1]}">${h.titulo}: ${listaES(h.js.map(n=>"J"+n))}</span>`:""}${tit}<div class="lineasd" style="--pl:${renglones>6?1.2:3}">${filas}</div>${barras}
     <div class="datos">${dato(jug.length,"Partidos")}${dato(sum(jug.map(l=>l.goles||0)),"Goles")}${dato(sum(jug.map(l=>l.asist||0)),"Asistencias")}${dato(p.avg.toFixed(1).replace(".",","),"Media de puntos")}${dato(p.value.toFixed(1).replace(".",","),"Valor en M€")}${dato(p.cards.length,p.cards.length===1?"Carta":"Cartas")}</div></div></div>`;
 }
 
@@ -134,7 +133,7 @@ function cerrarSobre(){
 async function abrirSobre(j){
   const best=bestOfRound(j); if(!best.length||document.getElementById("sobre")) return;
   sheet("");
-  const ed=editionFor(j), claves=[...[...best].reverse().map(r=>j+":"+r.p.id),...hitosEn(j).map(r=>"H"+r.hito+":"+r.p.id)];
+  const ed=editionFor(j), claves=[...best].reverse().map(r=>j+":"+r.p.id);
   const cartas=claves.map(k=>({k,q:cartaDe(k)})).filter(c=>c.q), listas=cartas.map(()=>null);
   const s=document.createElement("div"); s.id="sobre"; s.className="ritual"; s.tabIndex=-1; s.setAttribute("role","dialog"); s.setAttribute("aria-modal","true"); s.setAttribute("aria-label","Sobre de la jornada "+j);
   s.style.setProperty("--luz",ed.luz);
@@ -146,7 +145,7 @@ async function abrirSobre(j){
     e.stopPropagation(); const b=e.target.closest("[data-sobre],[data-card]"), a=b&&b.dataset.sobre;
     if(b&&b.dataset.card){const k=b.dataset.card;cerrarSobre();openCard(k);return}
     if(a==="cerrar"){cerrarSobre();return}
-    if(a==="album"){tab="rank";rankView="cards";cerrarSobre();window.scrollTo(0,0);return}
+    if(a==="album"){ALB.i=null;ALB.pega=j;tab="rank";rankView="cards";cerrarSobre();window.scrollTo(0,0);return}
     if(a==="saltar") salta=true; s.dispatchEvent(new Event("sigue"));
   });
   s.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===s){e.preventDefault();s.dispatchEvent(new Event("sigue"))}});
@@ -161,16 +160,16 @@ async function abrirSobre(j){
     mover(ti,[{transform:"none",opacity:1},{transform:"translate(70%,-190%) rotate(48deg)",opacity:0}],{duration:560});
     await mover(cu,[{transform:"none",opacity:1},{transform:"translateY(14px)",opacity:1,offset:.35},{transform:"translateY(125%) scale(.92)",opacity:0}],{duration:720,easing:"cubic-bezier(.5,0,.8,.4)"}); if(s.fin) return;
     for(let i=0;i<cartas.length&&!salta;i++){
-      const{q,k}=cartas[i], e2=editionFor(q.j), mvp=k===j+":"+best[0].p.id;
+      const{q,k}=cartas[i], e2=ed, h=hitoDe(q.r.p,j), mvp=k===j+":"+best[0].p.id;
       s.style.setProperty("--luz",e2.luz); s.classList.remove("brilla"); pie.innerHTML="";
       mesa.innerHTML=`<div class="naipe"><div class="cara"><img src="${listas[i]}" alt=""></div><div class="cara dorsoN"><span class="cardback">${crest(TEAM_ID,TEAM,96)}</span></div></div>`;
       const n=mesa.firstElementChild;
       await mover(n,[{transform:"translateY(70%) scale(.35) rotateY(180deg)",opacity:0},{transform:"translateY(0) scale(1) rotateY(180deg)",opacity:1}],{duration:560}); if(s.fin) return;
       if(mvp) await mover(n,[0,2,-2,3,-3,0].map(a=>({transform:`rotateY(180deg) rotateZ(${a}deg)`})),{duration:620,easing:"linear"}); if(s.fin) return;
       const g=mover(n,[{transform:"rotateY(180deg) scale(1)"},{transform:"rotateY(80deg) scale(1.13)",offset:.5},{transform:"rotateY(0) scale(1)"}],{duration:mvp?900:700});
-      await pausa(mvp?430:330); if(s.fin) return; s.classList.add("brilla"); vibra(mvp?[30,40,60]:20); confeti({y:.45,n:mvp?170:90,colores:[...e2.foil,...e2.cielo.slice(1)],fuerza:mvp?1.15:.9});
+      await pausa(mvp?430:330); if(s.fin) return; s.classList.add("brilla"); vibra(mvp?[30,40,60]:20); confeti({y:.45,n:mvp?170:90,colores:[...(h||e2).foil,...e2.cielo.slice(1)],fuerza:mvp?1.15:.9});
       await g; if(s.fin) return;
-      pie.innerHTML=`<b>${q.r.p.n}</b><span>${q.r.hito?"Carta especial: "+HITOS[q.r.hito].titulo:motivo(q.r,mvp?0:1,j)}. Media ${ovrAt(q.r.p,q.j)}</span><small>Toca para ${i<cartas.length-1?"ver la siguiente":"terminar"}</small>`;
+      pie.innerHTML=`<b>${q.r.p.n}</b><span>${h?`¡${h.titulo}! `:""}${motivo(q.r,mvp?0:1,j)}. Media ${ovrAt(q.r.p,q.j)}</span><small>Toca para ${i<cartas.length-1?"ver la siguiente":"terminar"}</small>`;
       await toque(); if(s.fin) return;
       if(!salta) await mover(n,[{transform:"none",opacity:1},{transform:"translateY(-30%) scale(.7)",opacity:0}],{duration:260}); if(s.fin) return;
     }

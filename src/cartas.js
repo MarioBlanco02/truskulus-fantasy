@@ -14,18 +14,19 @@ const EDITIONS = {
   revancha:  {label:"REVANCHA", palabra:"REVANCHA", titulo:"Cartas de la revancha", cielo:["#16001f","#6a0f8f","#ff3d7f"], franja:"#d8ff2e", tinta:"#1d0029", foil:["#f6ffd0","#d8ff2e","#6a0f8f","#eaff8a"], luz:"255,120,190", rotulo:"#d8ff2e", escena:"zarpazo"},
   cierre:    {label:"FIN DE TEMPORADA", palabra:"FIN DE TEMPORADA", titulo:"Cartas de fin de temporada", cielo:["#02222b","#04706b","#3fe0b0"], franja:"#04252b", tinta:"#ffe28a", foil:["#fff6d0","#ffcf4a","#0b6f63","#ffe9a0"], luz:"255,230,150", rotulo:"#ffe28a", escena:"fiesta"},
   tots:      {label:"EQUIPO DE LA TEMPORADA", palabra:"LOS 7 MEJORES", titulo:"Equipo de la temporada", cielo:["#04104a","#1238c8","#5fa0ff"], franja:"#ffd24a", tinta:"#04104a", foil:["#fffbe0","#ffd24a","#a06a00","#fff0a8"], luz:"190,215,255", rotulo:"#ffd24a", escena:"fiesta"},
-  // cartas de hito: se ganan al acumular cartas en la temporada
-  doble:     {label:"DOBLE IF", palabra:"DOBLE IF", titulo:"Doble IF", hito:2, cielo:["#003b46","#00b3a6","#b6fff0"], franja:"#012a30", tinta:"#8dfff0", foil:["#ffffff","#6ff5e4","#0a7f86","#d5fff8"], luz:"200,255,246", rotulo:"#ffffff", escena:"eco"},
-  triple:    {label:"TRIPLE IF", palabra:"TRIPLE IF", titulo:"Triple IF", hito:3, cielo:["#3b0a78","#c425c9","#ffb067"], franja:"#24054d", tinta:"#ffd0f4", foil:["#fff4ff","#ff8ae6","#5a2bd6","#ffe0a8"], luz:"255,220,250", rotulo:"#ffffff", escena:"eco"},
-  leyenda:   {label:"LEYENDA", palabra:"LEYENDA", titulo:"Leyenda", hito:4, cielo:["#0b0b0d","#24211c","#6e5521"], franja:"#e9bd4c", tinta:"#141006", foil:["#fff6d2","#e9bd4c","#7a5510","#ffe59a"], luz:"255,214,110", rotulo:"#e9bd4c", escena:"marmol"}
 };
-const esHito=j=>typeof j==="string"&&j[0]==="H", HITOS={2:EDITIONS.doble,3:EDITIONS.triple,4:EDITIONS.leyenda};
+// Al llegar a 2, 3 y 4 cartas en la temporada, la carta de esa jornada sale en versión especial: marco propio y distintivo
+const HITOS = {
+  2:{label:"DOBLE IF", titulo:"Doble IF", franja:"#012a30", tinta:"#8dfff0", foil:["#ffffff","#6ff5e4","#0a7f86","#d5fff8"]},
+  3:{label:"TRIPLE IF", titulo:"Triple IF", franja:"#24054d", tinta:"#ffd0f4", foil:["#fff4ff","#ff8ae6","#5a2bd6","#ffe0a8"]},
+  4:{label:"LEYENDA", titulo:"Leyenda", franja:"#141006", tinta:"#ffe59a", foil:["#fff6d2","#e9bd4c","#7a5510","#ffe59a"]}
+};
 const golesDe=m=>m.esLocal?[m.golesLocal,m.golesVisitante]:[m.golesVisitante,m.golesLocal];
 const rivalDe=m=>m.esLocal?[m.visitanteId,m.visitante]:[m.localId,m.local];
+const puestoRival=m=>m.puestoRival||(standOf(rivalDe(m)[0])||{pos:99}).pos;      // el puesto que tenía al jugarse el partido
 function editionFor(j){
   if(j==="T") return EDITIONS.tots;
-  if(esHito(j)) return HITOS[+j.slice(1)];
-  const m=matchOf(j), md=m.fecha.slice(5,10), [gf,gc]=golesDe(m), rid=rivalDe(m)[0], rv=standOf(rid);
+  const m=matchOf(j), md=m.fecha.slice(5,10), [gf,gc]=golesDe(m), rid=rivalDe(m)[0];
   // por fecha: solo las que coinciden con jornadas del calendario
   if(md>="10-24"&&md<="11-01") return EDITIONS.halloween;
   if(md>="11-23"&&md<="11-30") return EDITIONS.blackfriday;
@@ -36,25 +37,43 @@ function editionFor(j){
   const ida=PLAYED.find(x=>x.jornada<j&&rivalDe(x)[0]===rid);
   if(gf!=null&&gf>gc&&ida&&golesDe(ida)[0]<golesDe(ida)[1]) return EDITIONS.revancha;   // ganar a quien nos ganó en la ida
   if(gf!=null&&gf>=6) return EDITIONS.goleada;
-  if(rv&&rv.pos<=3) return EDITIONS.granduelo;
+  if(puestoRival(m)<=3) return EDITIONS.granduelo;
   if(md>="01-08"&&md<="02-09") return EDITIONS.invierno;
   if(md>="03-20"&&md<="04-20") return EDITIONS.primavera;
   return EDITIONS.if;
 }
-/* Hitos: con la 2.ª, 3.ª y 4.ª carta de la temporada se gana además una carta especial */
-function hitoEntry(p,n){
-  const cs=p.cards.slice(0,n), xs=cs.map(c=>p.log.find(l=>l.m.jornada===c.j)).filter(Boolean);
-  return {p,vp:0,hito:n,js:cs.map(c=>c.j),x:{pts:sum(xs.map(x=>x.pts)),goles:sum(xs.map(x=>x.goles||0)),asist:sum(xs.map(x=>x.asist||0)),ev:[]}};
+/* Por qué existe cada edición, con los datos del partido */
+function porque(j){
+  if(j==="T") return "Los 7 jugadores con más puntos del fantasy en toda la temporada.";
+  const m=matchOf(j), [gf]=golesDe(m), rival=rivalDe(m)[1], fecha=dfmt(m.fecha,{day:"numeric",month:"long"}), e=editionFor(j);
+  switch(e){
+    case EDITIONS.if: return "IF viene de «in form»: en forma. Es la carta clásica, para los mejores de una jornada normal.";
+    case EDITIONS.halloween: return "Jugamos el "+fecha+", en plena semana de Halloween. Por eso hay murciélagos y luna llena.";
+    case EDITIONS.blackfriday: return "Jugamos el "+fecha+", la semana del Black Friday: cartas de oferta limitada.";
+    case EDITIONS.navidad: return "Las cartas de diciembre celebran la Navidad. Este partido fue el "+fecha+".";
+    case EDITIONS.sanvalentin: return "Jugamos el "+fecha+", la semana de San Valentín: cartas para quien se dejó el corazón.";
+    case EDITIONS.cierre: return "Las últimas cartas del curso: las de los partidos de mayo.";
+    case EDITIONS.revancha: {const i=PLAYED.find(x=>x.jornada<j&&rivalDe(x)[0]===rivalDe(m)[0]); return rival+" nos ganó en la J"+i.jornada+" por "+golesDe(i).reverse().join("-")+". Esta vez ganamos nosotros."}
+    case EDITIONS.goleada: return "Sale cuando metemos 6 goles o más. Contra "+rival+" fueron "+gf+".";
+    case EDITIONS.granduelo: return "Sale cuando jugamos contra uno de los 3 primeros de la liga. "+rival+" iba "+puestoRival(m)+".º.";
+    case EDITIONS.invierno: return "La edición de los partidos de enero y principios de febrero, los más fríos del año.";
+    case EDITIONS.primavera: return "Jugamos el "+fecha+": cartas para celebrar la primavera.";
+  }
 }
-const hitosDe=p=>[2,3,4].filter(n=>p.cards.length>=n).map(n=>({key:"H"+n+":"+p.id,n,ed:HITOS[n]}));
-const hitosEn=j=>P.flatMap(p=>[2,3,4].filter(n=>p.cards[n-1]&&p.cards[n-1].j===j).map(n=>hitoEntry(p,n)));
+const cuantas=(p,j)=>j==="T"?p.cards.length:p.cards.filter(c=>c.j<=j).length;      // cartas que tenía al conseguir esta
+const hitoDe=(p,j)=>{if(j==="T")return null;const n=cuantas(p,j);return n>=2&&p.cards.some(c=>c.j===j)?{...HITOS[Math.min(4,n)],n,js:p.cards.slice(0,n).map(c=>c.j)}:null};
+const porqueHito=h=>`Es su ${h.n}.ª carta de la temporada (${listaES(h.js.map(n=>"J"+n))})${h.n<4?`. Con la siguiente será ${HITOS[h.n+1].titulo}.`:": ya es historia del equipo."}`;
+function porqueJugador(r,j){
+  if(j==="T") return "Sumó "+r.x.pts+" puntos en la temporada.";
+  const i=entriesFor(j).findIndex(e=>e.p.id===r.p.id), pts="sumó "+r.x.pts+" puntos", vb=voteBonus(j);
+  if(r.x.ev.includes("MVP")) return ([...(vb?vb.values():[])].filter(v=>v.lugar===1).length>1?"Compartió el primer puesto en la votación":"Fue el más votado por el equipo")+" y "+pts+".";
+  return i===0&&!voteTally(j).length?"No hubo votos, así que decidió el rendimiento: "+pts+".":"Destacó en el partido: "+pts+".";
+}
 function cartaDe(key){
-  const [js,pid]=key.split(":"), p=byId(+pid);
-  if(js[0]==="H"){const n=+js.slice(1);return p&&p.cards.length>=n?{r:hitoEntry(p,n),j:js}:null}
-  const j=js==="T"?"T":+js, r=entriesFor(j).find(x=>x.p.id===+pid); return r?{r,j}:null;
+  const [js,pid]=key.split(":"), j=js==="T"?"T":+js, r=entriesFor(j).find(x=>x.p.id===+pid); return r?{r,j}:null;
 }
 const OVR_MAX=99;
-const ovrAt=(p,j)=>Math.min(OVR_MAX,OVR_BASE+(j==="T"?p.cards.length+2:esHito(j)?+j.slice(1):p.cards.filter(c=>c.j<=j).length));   // la carta de una jornada ya incluye el punto que gana
+const ovrAt=(p,j)=>Math.min(OVR_MAX,OVR_BASE+cuantas(p,j)+(j==="T"?2:0));   // la carta de una jornada ya incluye el punto que gana
 const ovrNow=p=>Math.min(OVR_MAX,OVR_BASE+p.cards.length);
 // por qué tiene la carta: "MVP" solo si fue el más votado o, sin votos, el primero por rendimiento
 const motivo=(r,i,j)=>r.x.ev.includes("MVP")?"MVP según el equipo":i===0?(voteTally(j).length?"Carta de la jornada":"MVP del partido"):"Destacado del partido";
@@ -151,10 +170,7 @@ function escena(g,W,H,ed,seed,hz=H*.62){
       fu(W*.17,hz*.3,190*u,"#ffe28a");fu(W*.85,hz*.25,210*u,"#fff");fu(W*.1,hz*.66,120*u,ed.cielo[2]);fu(W*.92,hz*.63,130*u,"#ffe28a");
       focos(g,W*.05,hz*.5,40*u,L);focos(g,W*.95,hz*.5,40*u,L);grada(g,W,hz*.87,130*u,rnd,ed.cielo[0],ed.cielo[1]);
       const cs=["#ffe28a","#fff",ed.cielo[2],"#ff5c7a"];for(let i=0;i<120;i++)en(g,rnd()*W,rnd()*H,rnd()*6,u,()=>{g.fillStyle=cs[i%4];g.fillRect(-11,-5,22,10)})},
-    eco(){const n=ed.hito;halo(g,cx,cy,780*u,"255,255,255",.6);for(let i=9;i>0;i--){g.strokeStyle=i%2?`rgba(${L},.55)`:"rgba(255,255,255,.22)";g.lineWidth=(10+i*3)*u;const q=i*92*u;poli(g,Array.from({length:n===2?4:6},(_,k,N=n===2?4:6)=>{const a=-Math.PI/2+k*TAU/N;return[cx+Math.cos(a)*q,cy+Math.sin(a)*q]}));g.stroke()}
-      for(let i=0;i<40;i++)estrella(g,rnd()*W,rnd()*hz,(8+rnd()*28)*u,4,rnd()<.6?"#fff":ed.foil[1],.18)},
-    marmol(){halo(g,cx,cy,680*u,L,.55);for(let v=0;v<13;v++){let x=rnd()*W,y=-20;g.strokeStyle=v%3?"rgba(233,189,76,.38)":"rgba(255,232,160,.85)";g.lineWidth=(1+rnd()*5)*u;g.beginPath();g.moveTo(x,y);while(y<H){x+=(rnd()-.5)*170*u;y+=(30+rnd()*80)*u;g.lineTo(x,y)}g.stroke()}
-      for(const s of[-1,1])for(let i=0;i<13;i++){const a=Math.PI/2+s*(.35+i*.19),R=410*u;en(g,cx+Math.cos(a)*R,cy+Math.sin(a)*R,a+(s>0?.55:Math.PI-.55),u,()=>{g.fillStyle=i%2?"#e9bd4c":"#ffe59a";g.beginPath();g.ellipse(0,0,62,21,0,0,TAU);g.fill()})}}   // corona de laurel
+   // corona de laurel
   };
   S[ed.escena]();
 }
@@ -184,21 +200,22 @@ function silueta(g,W,H,k){                         // esquinas opuestas cortadas
   const c=118-k*.6,r=Math.max(8,46-k);g.beginPath();g.moveTo(k+r,k);g.lineTo(W-k-c,k);g.lineTo(W-k,k+c);g.lineTo(W-k,H-k-r);g.quadraticCurveTo(W-k,H-k,W-k-r,H-k);g.lineTo(k+c,H-k);g.lineTo(k,H-k-c);g.lineTo(k,k+r);g.quadraticCurveTo(k,k,k+r,k);g.closePath();
 }
 const CW=1000,CH=1400,R4K=2.16;      // R4K: carta de 2160×3024 y carrusel de 2160×2700
+const claveCarta=(r,j,escala)=>{const p=r.p,f=S.photos[p.id]||(recorteDe(p)||{u:""}).u,h=hitoDe(p,j);return ["c6",escala,j,p.id,r.x.pts,r.x.goles,r.x.asist,f.length+f.slice(-24),p.value,p.pj,editionFor(j).label,ovrAt(p,j),h?h.n:0,p.cards.length].join("|")};
 async function cardImage(r,j,escala=1){
-  const {p,x}=r, ed=editionFor(j), ovr=ovrAt(p,j), foto=S.photos[p.id];
-  const key=["c4",escala,j,p.id,x.pts,x.goles,x.asist,r.vp,foto?foto.length:0,p.value,p.pj,ed.label,ovr,p.cards.length].join("|");
+  const {p,x}=r, ed=editionFor(j), ovr=ovrAt(p,j);
+  const key=claveCarta(r,j,escala), hito=hitoDe(p,j);
   if(CARDS.has(key)) return CARDS.get(key);
   const tarea=(async()=>{
     const [ft,cr]=await Promise.all([retrato(p),loadImg(DATA.escudos&&DATA.escudos[TEAM_ID]),fuentes()]);
     const W=CW,H=CH,c=document.createElement("canvas");c.width=Math.round(W*escala);c.height=Math.round(H*escala);const g=c.getContext("2d");g.scale(escala,escala);g.imageSmoothingQuality="high";
-    const base=930, metal=grad(g,0,0,W,H,[ed.foil[0],ed.foil[1],ed.foil[3],ed.foil[2],ed.foil[1],ed.foil[0],ed.foil[2]]);
+    const base=930, fo=(hito||ed).foil, metal=grad(g,0,0,W,H,[fo[0],fo[1],fo[3],fo[2],fo[1],fo[0],fo[2]]), borde=hito?38:24;
     silueta(g,W,H,0);g.fillStyle=metal;g.fill();
-    g.save();silueta(g,W,H,24);g.clip();
+    g.save();silueta(g,W,H,borde);g.clip();
     escena(g,W,H,ed,p.id%997+(+j||5)*31,base);
     rotulo(g,ed.palabra,W/2,140,W-110,205,ed.rotulo,ed.escena==="rayos"?"rgba(255,255,255,.5)":"rgba(0,0,0,.45)");
     // cabecera: escudo y jornada
     if(cr){g.save();g.beginPath();g.arc(96,96,44,0,TAU);g.clip();g.drawImage(cr,50,50,92,92);g.restore();g.strokeStyle=metal;g.lineWidth=5;g.beginPath();g.arc(96,96,45,0,TAU);g.stroke()}
-    g.textBaseline="alphabetic";g.textAlign="right";g.font=`800 54px ${FT}`;const cab=j==="T"?"TEMPORADA 26/27":r.hito?r.js.map(n=>"J"+n).join(" + "):"JORNADA "+j;
+    g.textBaseline="alphabetic";g.textAlign="right";g.font=`800 54px ${FT}`;const cab=j==="T"?"TEMPORADA 26/27":"JORNADA "+j;
     const cw=g.measureText(cab).width;g.fillStyle=ed.franja;g.beginPath();g.roundRect(W-160-cw-44,52,cw+44,70,35);g.fill();g.fillStyle=ed.tinta;g.fillText(cab,W-160-22,105);
     destello(g,W,H,.5);
     jugador(g,p,ft,W/2+30,base+42,770,ed);
@@ -208,18 +225,22 @@ async function cardImage(r,j,escala=1){
     // media y posición
     g.save();g.shadowColor="rgba(0,0,0,.35)";g.shadowBlur=18;g.fillStyle=grad(g,58,base-80,290,base+226,[ed.foil[0],ed.foil[3],ed.foil[1]]);g.beginPath();g.moveTo(58,base-60);g.lineTo(290,base-85);g.lineTo(290,base+226);g.lineTo(58,base+226);g.closePath();g.fill();g.restore();
     g.fillStyle="#120d05";g.textAlign="center";g.font=`900 226px ${FT}`;g.fillText(String(ovr),174,base+118);g.font=`800 74px ${FT}`;g.fillText(POS_CORTO[p.pos[0]],174,base+194);
+    if(hito){                                        // distintivo de Doble IF, Triple IF o Leyenda
+      g.font=`900 82px ${FT}`;const hw=g.measureText(hito.label).width+64;
+      en(g,58,base-92,-.107,1,()=>{g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=22;g.shadowOffsetY=6;poli(g,[[0,-104],[hw,-104],[hw+30,-74],[hw+30,0],[0,0]],metal);g.restore();
+        poli(g,[[6,-98],[hw-3,-98],[hw+24,-71],[hw+24,-6],[6,-6]],hito.franja);g.textAlign="left";g.fillStyle=hito.tinta;g.fillText(hito.label,34,-23)});
+    }
     // nombre y motivo
     const nx=326,nw=W-nx-64,nm=p.n.toUpperCase();g.textAlign="left";g.fillStyle=ed.tinta;const s=ajusta(g,nm,nw,196);g.fillText(nm,nx,base+44+s*.36+38);
-    const lista=r.hito?[]:entriesFor(j), i=lista.findIndex(e=>e.p.id===p.id);
-    const mot=r.hito?r.hito+" cartas en la temporada":j==="T"?"Equipo de la temporada":motivo(r,i,j);
+    const mot=j==="T"?"Equipo de la temporada":motivo(r,entriesFor(j).findIndex(e=>e.p.id===p.id),j);
     g.font=`700 38px ${FB}`;g.globalAlpha=.92;g.fillText(mot,nx,base+206);g.globalAlpha=1;
     // estadísticas
-    const st=[[x.pts,"PTS"],[x.goles,"GOL"],[x.asist,"ASIST"],[p.pj,"PJ"],[r.hito||(j==="T"?p.cards.length:p.cards.filter(c=>c.j<=j).length),"CARTAS"],[p.value.toFixed(1).replace(".",","),"VALOR"]], x0=58,sw=(W-x0*2)/6;
+    const st=[[x.pts,"PTS"],[x.goles,"GOL"],[x.asist,"ASIST"],[p.pj,"PJ"],[cuantas(p,j),"CARTAS"],[p.value.toFixed(1).replace(".",","),"VALOR"]], x0=58,sw=(W-x0*2)/6;
     g.fillStyle=ed.tinta;g.globalAlpha=.3;g.fillRect(x0,base+252,W-2*x0,3);for(let k=1;k<6;k++)g.fillRect(x0+sw*k-1,base+276,2,120);g.globalAlpha=1;
     g.textAlign="center";st.forEach(([v,l],k)=>{const X=x0+sw*(k+.5);g.fillStyle=ed.tinta;g.font=`900 96px ${FT}`;g.fillText(String(v),X,base+345);g.font=`700 27px ${FB}`;g.globalAlpha=.85;g.fillText(l,X,base+388);g.globalAlpha=1});
     textura(g,W,H,p.id);g.restore();
-    silueta(g,W,H,24);g.lineWidth=3;g.strokeStyle="rgba(0,0,0,.35)";g.stroke();silueta(g,W,H,3);g.strokeStyle="rgba(255,255,255,.55)";g.stroke();
-    return {url:c.toDataURL("image/png"),canvas:c};
+    silueta(g,W,H,borde);g.lineWidth=3;g.strokeStyle="rgba(0,0,0,.35)";g.stroke();silueta(g,W,H,3);g.strokeStyle="rgba(255,255,255,.55)";g.stroke();
+    return {get url(){return this._u||(this._u=c.toDataURL("image/png"))},canvas:c};
   })();
   CARDS.set(key,tarea); return tarea;
 }
@@ -254,7 +275,7 @@ async function instaImage(j){                       // portada: los protagonista
   textura(g,PW,PH,j);pie(g,ed,ed.tinta);return cerrar(c,key);
 }
 async function cardPost(r,j){                      // una carta: el nombre en grande repetido y la carta inclinada encima
-  const ed=editionFor(j), key="post4|"+j+"|"+r.p.id+"|"+ovrAt(r.p,j)+"|"+ed.label+"|"+r.x.pts+"|"+r.p.value;
+  const ed=editionFor(j), key="post5|"+j+"|"+r.p.id+"|"+ovrAt(r.p,j)+"|"+ed.label+"|"+r.x.pts+"|"+r.p.value;
   if(CARDS.has(key)) return CARDS.get(key);
   const cd=await cardImage(r,j,R4K), [c,g]=lienzo(), nm=r.p.n.toUpperCase();
   g.fillStyle=grad(g,0,0,PW,PH,[ed.cielo[1],ed.cielo[1],ed.cielo[0]]);g.fillRect(0,0,PW,PH);rayos(g,PW/2,PH*.48,1300,20,`rgba(${ed.luz},.12)`,.1);
@@ -292,11 +313,10 @@ function avatarEn(g,p,ft,cx,cy,r,ed){
   else{g.fillStyle=ed.franja;g.textAlign="center";g.textBaseline="middle";g.font=`900 ${r*1.05}px ${FT}`;g.fillText(String(p.num),cx,cy+r*.06);g.textBaseline="alphabetic"}
   g.restore();
 }
-/* Carrusel completo: portada, una imagen por carta, cartas de hito y resumen del partido */
+/* Carrusel completo: portada, una imagen por carta y resumen del partido */
 function carrusel(j){
   const s=t=>norm(t).replace(/\W+/g,"-"), out=[["portada",()=>instaImage(j)]];
   entriesFor(j).forEach(r=>out.push(["carta-"+s(r.p.n),()=>cardPost(r,j)]));
-  hitosEn(j).forEach(r=>out.push([s(HITOS[r.hito].label)+"-"+s(r.p.n),()=>cardPost(r,"H"+r.hito)]));
   out.push(["resumen",()=>resumenPost(j)]);
   return out.map(([n,f],i)=>({nombre:`instagram-J${j}-${i+1}-${n}.jpg`,f}));
 }

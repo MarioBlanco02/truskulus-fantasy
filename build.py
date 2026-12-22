@@ -15,7 +15,7 @@ def fuente(nombre, ruta):        # tipografías incrustadas: la web y las imáge
     return f'@font-face{{font-family:"{nombre}";font-weight:1 1000;font-display:swap;src:url(data:font/woff2;base64,{b64}) format("woff2")}}'
 
 
-tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*EFECTOS*/", lee("src/efectos.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
+tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*EFECTOS*/", lee("src/efectos.js")).replace("/*ALBUM*/", lee("src/album.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
 tpl = tpl.replace("/*FUENTES*/", fuente("Titulos", "assets/titulos.woff2") + fuente("Texto", "assets/texto.woff2"))
 
 

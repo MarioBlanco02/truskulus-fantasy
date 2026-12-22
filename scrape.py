@@ -149,6 +149,12 @@ def main(out):
         m["local"], m["visitante"] = completo(m["local"]), completo(m["visitante"])
     for t in standings:
         t["nombre"] = completo(t["nombre"])
+    # Puesto del rival cuando se jugó el partido: se guarda la primera vez y ya no cambia (decide la edición "Gran duelo")
+    puestos = {t["id"]: t["pos"] for t in standings}
+    antes = {m["matchId"]: m["puestoRival"] for m in previo.get("partidos", []) if m.get("puestoRival")}
+    for m in matches:
+        if m["estado"] == 5:
+            m["puestoRival"] = antes.get(m["matchId"]) or puestos.get(m["visitanteId"] if m["esLocal"] else m["localId"])
     for nuevo, antiguo in ((fotos, previo.get("fotos", {})), (logos, previo.get("escudos", {}))):
         for k, v in antiguo.items():
             if v and not nuevo.get(k):

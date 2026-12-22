@@ -101,3 +101,9 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 - **Baremo 2** (`REGLAS2_DESDE = 10` y `R2` en `template.html`): victoria +2, empate +1, triplete +3, sin encajar +5 (portero y defensas), y el castigo del capitán ausente no se dobla. El valor de mercado se mueve respecto a la media del equipo en el partido. Las jornadas anteriores no cambian.
 - **7 ideal**: el mejor 7 posible de cada jornada, sin mirar el presupuesto; aparece al cerrar la votación.
 - **App instalable** (`assets/app/`): icono, manifiesto y `sw.js`. La red va siempre primero; la copia guardada solo se usa sin cobertura.
+
+## Álbum y versiones especiales
+- **`src/album.js`**: libro con tapa, plantilla, una página por jornada y los huecos que faltan. Se pasa con el dedo, las flechas o el índice. Las cartas llegan sueltas y se arrastran a su hueco (o se tocan); lo pegado se guarda en cada móvil.
+- **Una sola carta por jornada y jugador**: al llegar a 2, 3 y 4 cartas, la de esa jornada sale con marco y distintivo de Doble IF, Triple IF o Leyenda (`HITOS` en `src/cartas.js`).
+- **Por qué cada edición**: textos en `porque()`. El puesto del rival (`puestoRival` en `data.json`) se guarda al jugarse el partido, para que un Gran duelo no cambie después.
+- **Miniaturas**: cada carta se dibuja una vez, con la pantalla quieta, y se guarda en el móvil.

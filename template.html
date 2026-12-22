@@ -453,7 +453,7 @@ function profile(id){
     ${(()=>{const r=recorteDe(p),f=`<div class="ficha">${r?`<img src="${r.u}" alt="">`:`<div class="av">${faceOf(p,p.num)}</div>`}<div class="txt"><div><div class="med">${ovrNow(p)}</div><span style="font-weight:700">Media</span></div><div><h2>${p.full}</h2><div style="font-size:15px;font-weight:600">${p.n}, dorsal ${p.num}${p.hot?", en racha":""}</div></div></div></div>`;
       return canEdit(p)?`<label class="avbtn">${f}<span class="btn ghost" style="display:block;margin-top:10px">Cambiar foto</span><input type="file" accept="image/*" data-photo="${p.id}" aria-label="Foto de ${p.n}"></label>`:f})()}
     <div style="width:100%;text-align:left"><h3>${p.cards.length?(p.cards.length>1?p.cards.length+" cartas esta temporada":"1 carta esta temporada"):"Todavía sin cartas"}</h3>
-    ${p.cards.length?`<div class="cards" style="padding:12px 14px 24px;margin:0 -14px">${[...hitosDe(p).reverse().map(h=>hueco(h.key,p.n,h.ed)),...[...p.cards].reverse().map(c=>hueco(c.j+":"+p.id,p.n,c.ed))].join("")}</div>`:'<div class="sub">Sale carta para el MVP y el destacado de cada jornada.</div>'}</div>
+    ${p.cards.length?`<div class="cards" style="padding:12px 14px 24px;margin:0 -14px">${[...p.cards].reverse().map(c=>hueco(c.j+":"+p.id)).join("")}</div>`:'<div class="sub">Sale carta para el MVP y el destacado de cada jornada.</div>'}</div>
     <div class="chipsel" style="justify-content:center">${p.pos.map(x=>`<span class="posdot p-${x}" style="font-size:12px;padding:4px 10px">${POS[x]}</span>`).join("")}</div>
     ${injuryBox(p)}
     <div class="stats"><div class="stat"><b>${money(p.value)}</b><span class="sub">Valor</span></div><div class="stat"><b>${p.pj}</b><span class="sub">Partidos</span></div><div class="stat"><b>${p.j.goles}</b><span class="sub">Goles</span></div><div class="stat"><b>${p.j.asistencias}</b><span class="sub">Asist.</span></div></div>
@@ -527,39 +527,49 @@ function bestOfSeason(force){                    // los 7 con más puntos del fa
       return {p,vp:0,season:true,avg:p.fant/n,x:{pts:p.fant,goles:sum(l.map(x=>x.goles||0)),asist:sum(l.map(x=>x.asist||0))}}})
     .filter(r=>r.x.pts>0).sort((a,b)=>b.x.pts-a.x.pts||b.x.goles-a.x.goles).slice(0,7);
 }
-const hueco=(key,n,ed)=>`<button class="cardbtn" data-card="${key}" aria-label="Carta ${ed.label} de ${n}"><span class="ph"></span></button>`;
+const hueco=key=>{const q=cartaDe(key);if(!q)return "";const u=MINIS.get(claveCarta(q.r,q.j,.6)), h=hitoDe(q.r.p,q.j);
+  return `<button class="cardbtn" data-card="${key}" aria-label="Carta ${editionFor(q.j).label}${h?" y "+h.titulo:""} de ${q.r.p.n}, media ${ovrAt(q.r.p,q.j)}">${u?`<img src="${u}" alt="">`:`<span class="ph">${q.r.p.n}</span>`}</button>`};
 function cardsSection(j,title){
   const best=entriesFor(j);
   if(j!=="T"&&!votesClosed(j)) return `<section class="glass"><div class="sec"><h2>Cartas de la jornada</h2><span class="eyebrow">Jornada ${j}</span></div>
     <div class="cards dos"><span class="cardback">?</span><span class="cardback">?</span></div>
     <p class="sub" style="padding:0 18px 18px;margin:0">Se revelan solas cuando cierre la votación del MVP: ${fmtClose(j)}.</p></section>`;
   if(!best.length) return "";
-  const hs=j==="T"?[]:hitosEn(j), ed=editionFor(j), ultima=PLAYED.length&&PLAYED[PLAYED.length-1].jornada===j;
+  const ed=editionFor(j), ultima=PLAYED.length&&PLAYED[PLAYED.length-1].jornada===j;
   const pie=j==="T"||!isAdmin()?"":`<button class="btn ghost" data-insta="${j}" style="width:100%">Publicación para Instagram</button>`;
-  if(ultima&&!visto("cartas"+j)) return `<section class="glass"><div class="sec"><h2>Sobre de la J${j}</h2><span class="eyebrow">${best.length+hs.length===1?"1 carta":best.length+hs.length+" cartas"}</span></div>
+  if(ultima&&!visto("cartas"+j)) return `<section class="glass"><div class="sec"><h2>Sobre de la J${j}</h2><span class="eyebrow">${best.length===1?"1 carta":best.length+" cartas"}</span></div>
     <div style="display:grid;justify-items:center;gap:16px;padding:6px 18px 20px"><button class="espera" data-vercartas="${j}" aria-label="Abrir el sobre de la jornada ${j}">${sobreHtml(j,ed)}</button><button class="btn" data-vercartas="${j}" style="width:100%">Abrir el sobre</button>${pie}</div></section>`;
   return `<section class="glass"><div class="sec"><h2>${title||editionFor(j).titulo}</h2><span class="eyebrow">${j==="T"?"Temporada":"Jornada "+j}</span></div>
-    <div class="cards ${best.length===2?"dos":""}">${best.map(r=>hueco(j+":"+r.p.id,r.p.n,editionFor(j))).join("")}</div>
-    ${hs.length?`<div class="sec" style="padding-top:0"><h3>${hs.length>1?"Cartas especiales":"Carta especial"}</h3><span class="eyebrow">Por acumular cartas</span></div><div class="cards ${hs.length===2?"dos":""}">${hs.map(r=>hueco("H"+r.hito+":"+r.p.id,r.p.n,HITOS[r.hito])).join("")}</div>`:""}
+    <div class="cards ${best.length===2?"dos":""}">${best.map(r=>hueco(j+":"+r.p.id)).join("")}</div>
+    <p class="sub" style="padding:0 18px 16px;margin:0">${porque(j)}</p>
     ${pie||ultima?`<div style="padding:0 18px 18px;display:grid;gap:8px">${ultima?`<button class="btn ghost" data-vercartas="${j}" style="width:100%">Volver a abrir el sobre</button>`:""}${pie}</div>`:""}</section>`;
 }
-/* Las cartas se dibujan de una en una y solo cuando van a verse */
-let cola=Promise.resolve();
-const ojo="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ojo.unobserve(e.target);pinta(e.target)}}),{rootMargin:"250px"}):null;
+/* Miniaturas: cada carta se dibuja una sola vez, nunca mientras se desplaza la pantalla, y queda guardada en el móvil */
+const MINIS=new Map(), ALMACEN="cartas-truskulus"; let cola=Promise.resolve(), ultScroll=-1e4;
+addEventListener("scroll",()=>{ultScroll=performance.now()},{passive:true,capture:true});
+const quieta=async()=>{while(performance.now()-ultScroll<180)await new Promise(r=>setTimeout(r,60))};
+async function miniatura(q){
+  const k=claveCarta(q.r,q.j,.6); if(MINIS.has(k)) return MINIS.get(k);
+  const url="https://cartas.local/"+encodeURIComponent(k); let al=null, b=null;
+  try{al=await caches.open(ALMACEN);const g=await al.match(url);if(g)b=await g.blob()}catch(e){}
+  if(!b){
+    await quieta(); const c=(await cardImage(q.r,q.j,.6)).canvas; CARDS.delete(k);
+    b=await new Promise(r=>c.toBlob(r,"image/webp",.92)); c.width=0;
+    if(al) try{const v=await al.keys();if(v.length>90)await Promise.all(v.slice(0,40).map(x=>al.delete(x)));await al.put(url,new Response(b))}catch(e){}
+  }
+  const u=URL.createObjectURL(b), i=new Image(); i.src=u; await i.decode().catch(()=>{}); MINIS.set(k,u); return u;
+}
 function pinta(el){
-  cola=cola.then(async()=>{if(!el.isConnected)return;const q=cartaDe(el.dataset.card);if(!q)return;
-    const c=await cardImage(q.r,q.j,.6);if(el.isConnected)el.innerHTML=`<img src="${c.url}" alt="Carta de ${q.r.p.n}, media ${ovrAt(q.r.p,q.j)}">`;await new Promise(r=>setTimeout(r))}).catch(e=>console.warn(e));
+  cola=cola.then(async()=>{
+    if(!el.isConnected||!el.querySelector(".ph")) return; const q=cartaDe(el.dataset.card); if(!q) return;
+    const u=await miniatura(q); if(el.isConnected) el.innerHTML=`<img class="llega" src="${u}" alt="">`; await new Promise(r=>setTimeout(r));
+  }).catch(e=>console.warn(e));
 }
-function hydrateCards(){document.querySelectorAll("[data-card]").forEach(el=>{if(el.querySelector(".ph"))ojo?ojo.observe(el):pinta(el)})}
-function viewAlbum(){                              // todas las cartas de la temporada y las ediciones que vienen
-  const js=PLAYED.map(m=>m.jornada).filter(j=>bestOfRound(j).length).reverse();
-  const todas=js.flatMap(j=>[...bestOfRound(j).map(r=>[j+":"+r.p.id,r.p.n,editionFor(j)]),...hitosEn(j).map(r=>["H"+r.hito+":"+r.p.id,r.p.n,HITOS[r.hito]])]);
-  const top=[...P].filter(p=>p.cards.length).sort((a,b)=>b.cards.length-a.cards.length||b.value-a.value);
-
-  return `<section class="glass"><div class="sec"><h2>Álbum 2026/27</h2><span class="eyebrow">${todas.length} cartas</span></div>
-    ${todas.length?`<div class="album">${todas.map(([k,n,e])=>hueco(k,n,e)).join("")}</div>`:'<p class="sub" style="padding:0 18px 18px;margin:0">Todavía no hay cartas. Salen cuando cierra la votación de cada jornada.</p>'}</section>
-  ${top.length?`<section class="glass"><div class="sec"><h2>Quién tiene más</h2><span class="eyebrow">Media</span></div><div class="list">${top.map((p,i)=>`<button class="row" data-player="${p.id}"><span class="rank ${i<3?"top3":""}">${i+1}</span><div class="av">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b><span class="sub">${p.cards.length===1?"1 carta":p.cards.length+" cartas"}${hitosDe(p).length?" y "+hitosDe(p).map(h=>h.ed.titulo).join(", "):""}</span></div><div class="pts">${ovrNow(p)}</div></button>`).join("")}</div></section>`:""}`;
+function hydrateCards(raiz=document){raiz.querySelectorAll("[data-card]").forEach(el=>{if(el.querySelector(".ph"))pinta(el)})}
+function prepararCartas(){                         // con la app en reposo, deja listas todas las cartas ya publicadas
+  PLAYED.map(m=>m.jornada).reverse().forEach(j=>bestOfRound(j).forEach(r=>{cola=cola.then(async()=>{const q=cartaDe(j+":"+r.p.id);if(q)await miniatura(q);await new Promise(r=>setTimeout(r,30))}).catch(()=>{})}));
 }
+/*ALBUM*/
 const TONOS = {
   "IF":{g:["Jornada de las buenas: tres puntos a la saca.","Así se empieza la semana: con una victoria."],e:["Un punto que sabe a poco, o a mucho, según a quién le preguntes.","Reparto de puntos y a seguir."],p:["Tropiezo, pero la plantilla sigue en forma.","Toca aprender y volver a la carga."],mvp:"En forma como pocos.",des:"Para enmarcar.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente?",tags:""},
   "NAVIDAD":{g:["Regalo adelantado de Navidad: tres puntos bajo el árbol.","Con la victoria, el turrón sabe mejor."],e:["Empate navideño: un punto para cada uno y nadie se queda sin turrón.","Reparto de regalos: un puntito para cada equipo."],p:["Esta vez Papá Noel se equivocó de equipo.","Carbón por hoy, pero el año que viene nos lo cobramos."],mvp:"Su regalo: una carta bajo el árbol.",des:"Otro paquete más para el árbol.",cierre:"Feliz Navidad desde el Truskulus. ¿Quién será el próximo en abrir regalo?",tags:" #NavidadFutbolera"},
@@ -604,7 +614,7 @@ function instaCaption(j){
     em+" CARTAS "+(ed.label==="IF"?"IF":ed.label)+" · JORNADA "+j+" "+em,
     titulo+": "+marcador+". "+bromaRes+"\n"+[ataque,defensa].filter(Boolean).join(" "),
     best.length?dos+"\n"+premiados.join("\n")+(nota?"\n"+nota:""):"",
-    hitosEn(j).map(r=>"💎 Carta especial "+HITOS[r.hito].titulo+" para "+r.p.full+": ya suma "+r.hito+" cartas esta temporada ("+listaES(r.js.map(n=>"J"+n))+").").join("\n"),
+    best.map(r=>[r,hitoDe(r.p,j)]).filter(([,h])=>h).map(([r,h])=>"💎 La carta de "+r.p.full+" sale en versión "+h.titulo+": ya suma "+h.n+" esta temporada ("+listaES(h.js.map(n=>"J"+n))+").").join("\n"),
     [voto,proximo].filter(Boolean).join("\n"),
     tono.cierre,
     "#TruskulusFC #LigaEliteFutbol #Futbol7 #FantasyTruskulus"+tono.tags
@@ -639,9 +649,10 @@ async function copyInsta(){
 }
 async function openCard(key){
   const q=cartaDe(key); if(!q) return;
-  const c=await cardImage(q.r,q.j,1.2), ed=editionFor(q.j);
+  const c=await cardImage(q.r,q.j,1.2), ed=editionFor(q.j), h=hitoDe(q.r.p,q.j);
   sheet(`<div class="grab"></div><div class="profile"><div class="vitrina" id="vitrina"><div class="giro"><div class="volteo"><div class="cara frente"><img src="${c.url}" alt="Carta ${ed.label} de ${q.r.p.n}"><span class="holo"></span><span class="brillo"></span></div>${dorsoHtml(q)}</div></div></div>
-    <div class="sub">${q.r.hito?`Se gana al llegar a ${q.r.hito} cartas: ${listaES(q.r.js.map(n=>"J"+n))}. Los puntos y goles son la suma de esas jornadas.`:"Mueve el dedo para inclinarla y tócala para darle la vuelta."}</div>
+    <div class="sub">Mueve el dedo para inclinarla y tócala para darle la vuelta.</div>
+    <div class="razones"><h3>Por qué esta carta</h3>${[[ed.palabra,porque(q.j),ed],[q.j==="T"?"EQUIPO DE LA TEMPORADA":motivo(q.r,entriesFor(q.j).findIndex(e=>e.p.id===q.r.p.id),q.j),porqueJugador(q.r,q.j)],...(h?[[h.label,porqueHito(h),h]]:[])].map(([a,b,e])=>`<div><b ${e?`style="background:${e.franja};color:${e.tinta}"`:""}>${a}</b><span>${b}</span></div>`).join("")}</div>
     <button class="btn ghost" data-act="voltear" style="width:100%">Ver sus datos</button>
     <button class="btn" data-sharecard="${key}" style="width:100%">Compartir carta</button>
     ${isAdmin()?`<button class="btn ghost" data-sharepost="${key}" style="width:100%">Imagen para Instagram</button>`:""}
@@ -649,7 +660,7 @@ async function openCard(key){
   const v=document.getElementById("vitrina"), gi=v.firstElementChild;
   inclinar(v,gi);
 }
-const nombreCarta=q=>norm(q.r.p.n).replace(/\W+/g,"-")+"-"+(q.j==="T"?"temporada":q.r.hito?norm(HITOS[q.r.hito].label).replace(/\W+/g,"-"):"J"+q.j);
+const nombreCarta=q=>norm(q.r.p.n).replace(/\W+/g,"-")+"-"+(q.j==="T"?"temporada":"J"+q.j);
 async function sharePost(key){const q=cartaDe(key);if(!q||!isAdmin())return;bajar([["instagram-"+nombreCarta(q)+".jpg",(await cardPost(q.r,q.j)).canvas]],"Carta de "+q.r.p.n)}
 async function shareCard(key){const q=cartaDe(key);if(!q)return;bajar([["carta-"+nombreCarta(q)+".png",(await cardImage(q.r,q.j,R4K)).canvas]],"Carta de "+q.r.p.n)}
 
@@ -693,7 +704,7 @@ function render(){
   document.querySelector(".tabs").hidden=gate;
   if(!gate){hydrateCards();pintaBoleta()}
   document.querySelectorAll(".seg").forEach(s=>{const b=s.querySelector('[aria-pressed="true"]');if(b)s.scrollLeft=b.offsetLeft-(s.clientWidth-b.offsetWidth)/2});
-  moverSegs(segs);
+  moverSegs(segs); if(tab==="rank"&&rankView==="cards"&&!gate) montarAlbum(nav);
   const av=gate?[]:avisos();
   if(!tabs.children.length) tabs.innerHTML='<i class="pildora"></i>'+TABS.map(([k,l,ic])=>`<button class="tab" role="tab" data-tab="${k}">${ic}${l}<span class="globo" hidden aria-label="Tienes algo pendiente"></span></button>`).join("");
   tabs.style.setProperty("--t",Math.max(0,ix(tab)));
@@ -726,7 +737,7 @@ document.addEventListener("change",e=>{
   });
 });
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-tab],[data-gotoev],[data-vercartas],[data-voto],[data-slot],[data-pick],[data-act],[data-j],[data-join],[data-ev],[data-gotovote],[data-card],[data-openvote],[data-mgr],[data-gotolineup],[data-sharecard],[data-sharepost],[data-insta],[data-shareinsta],[data-form],[data-cap],[data-injure],[data-heal],[data-mf],[data-ms],[data-rv],[data-player]"); if(!t)return;
+  const t=e.target.closest("[data-tab],[data-gotoev],[data-vercartas],[data-pag],[data-voto],[data-slot],[data-pick],[data-act],[data-j],[data-join],[data-ev],[data-gotovote],[data-card],[data-openvote],[data-mgr],[data-gotolineup],[data-sharecard],[data-sharepost],[data-insta],[data-shareinsta],[data-form],[data-cap],[data-injure],[data-heal],[data-mf],[data-ms],[data-rv],[data-player]"); if(!t)return;
   const d=t.dataset;
   if(d.act==="close"){ if(t.classList.contains("scrim")&&e.target.closest(".sheet"))return; sheet(""); return }
   if(d.act==="voltear"){voltear();return}
@@ -734,6 +745,7 @@ document.addEventListener("click",e=>{
   else if(d.tab){tab=d.tab;sheet("");render();window.scrollTo(0,0)}
   else if(d.gotoev){tab="rank";rankView="jor";jsel=+d.gotoev;sheet("");render();document.getElementById("eventos").scrollIntoView()}
   else if(d.vercartas){abrirSobre(+d.vercartas)}
+  else if(d.pag){irPagina(+d.pag)}
   else if(d.voto){votar(+d.voto)}
   else if(d.player){sheet(profile(+d.player))}
   else if(d.injure){setInjury(+d.injure,true)}
@@ -747,6 +759,7 @@ document.addEventListener("click",e=>{
   else if(d.rv){rankView=d.rv;render()}
   else if(d.j){jsel=+d.j;render()}
   else if(d.act==="lock"){S.locked=true;porSellar=true;persist();render()}
+  else if(d.act==="pegartodas") pegarTodas();
   else if(d.act==="unlock"){S.locked=false;persist();render()}
   else if(d.act==="logout"){logout()}
   else if(d.act==="vote"){sendVote()}
@@ -960,11 +973,12 @@ async function cloudStart(){
     CLAIMED=(await sb.rpc("claimed_players")).data||[];
     const{data:{session}}=await sb.auth.getSession(); if(session) await loadCloud();
   }catch(err){console.warn(err);toast("Sin conexión con el servidor")}
-  booting=false; render();
+  booting=false; render(); setTimeout(prepararCartas,2500);
 }
 let cerrado=closed();
 setInterval(()=>{if(document.hidden)return;const c=document.getElementById("cd");if(c)rodar(c,countdown());if(!cerrado&&closed()){cerrado=true;render()}},1000);
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.getElementById("sobre"))cerrarSobre();else if(document.getElementById("layer").firstElementChild)sheet("")});
 compute(); reconcile(); render();
 if(CLOUD) cloudStart();
+else setTimeout(prepararCartas,2500);
 </script>
