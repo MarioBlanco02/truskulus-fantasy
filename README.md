@@ -107,3 +107,10 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 - **Una sola carta por jornada y jugador**: al llegar a 2, 3 y 4 cartas, la de esa jornada sale con marco y distintivo de Doble IF, Triple IF o Leyenda (`HITOS` en `src/cartas.js`).
 - **Por qué cada edición**: textos en `porque()`. El puesto del rival (`puestoRival` en `data.json`) se guarda al jugarse el partido, para que un Gran duelo no cambie después.
 - **Miniaturas**: cada carta se dibuja una vez, con la pantalla quieta, y se guarda en el móvil.
+
+## App en el móvil y avisos
+- **Instalable (PWA)**: `assets/app/` (manifiesto, iconos y `sw.js`) y `src/movil.js` (guía para instalarla y botón para activar los avisos). En el iPhone los avisos exigen iOS 16.4 o posterior y la app instalada.
+- **Cuándo avisa** (`avisos_pendientes()` en `supabase/005_avisos_movil.sql`, de 9:00 a 22:00): 7 sin confirmar, 24 h y 3 h antes del partido; voto pendiente, a los 2 días y 3 h antes de cerrar (solo a quienes jugaron); y al cerrar la votación. Cada aviso se manda una vez.
+- **Cómo**: `pg_cron` revisa cada 10 minutos y, si toca, llama a la función `supabase/functions/avisos`. Las claves se crean solas y se quedan en la base de datos.
+- **Gorros de temporada**: `src/gorros.js` los dibuja sobre el pelo con la posición `g` de `assets/recortes.json` (centro, ancho y giro de la cabeza). Quien sube su propia foto sale sin gorro.
+- **Claves de Supabase**: la web usa la clave pública nueva. `SUPABASE_SERVICE_KEY` debe ser una clave secreta nueva (`sb_secret_...`): las antiguas dejan de valer a finales de 2026.

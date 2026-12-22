@@ -11,7 +11,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 async function tabla(nombre, cols) {
   if (!URL_SB || !KEY) return [];
-  const r = await fetch(`${URL_SB}/rest/v1/${nombre}?select=${cols}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+  const r = await fetch(`${URL_SB}/rest/v1/${nombre}?select=${cols}`, { headers: { apikey: KEY, ...(KEY.startsWith("eyJ") ? { Authorization: `Bearer ${KEY}` } : {}) } });
   if (!r.ok) throw new Error(`${nombre}: ${r.status}`);
   return r.json();
 }

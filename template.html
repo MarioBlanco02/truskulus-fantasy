@@ -491,6 +491,7 @@ const CARD_MIN = 6;                // puntos mínimos de la jornada para merecer
 const CARDS = new Map();
 // Ediciones: se eligen solas según la fecha del partido. Todas son diseños propios.
 /*CARTAS*/
+/*GORROS*/
 /*EFECTOS*/
 function bestOfRoundAntiguo(j){                  // regla hasta la J5: los 2 mejores por votos y, después, por puntos
   if(!votesClosed(j)) return [];
@@ -570,6 +571,7 @@ function prepararCartas(){                         // con la app en reposo, deja
   PLAYED.map(m=>m.jornada).reverse().forEach(j=>bestOfRound(j).forEach(r=>{cola=cola.then(async()=>{const q=cartaDe(j+":"+r.p.id);if(q)await miniatura(q);await new Promise(r=>setTimeout(r,30))}).catch(()=>{})}));
 }
 /*ALBUM*/
+/*MOVIL*/
 const TONOS = {
   "IF":{g:["Jornada de las buenas: tres puntos a la saca.","Así se empieza la semana: con una victoria."],e:["Un punto que sabe a poco, o a mucho, según a quién le preguntes.","Reparto de puntos y a seguir."],p:["Tropiezo, pero la plantilla sigue en forma.","Toca aprender y volver a la carga."],mvp:"En forma como pocos.",des:"Para enmarcar.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente?",tags:""},
   "NAVIDAD":{g:["Regalo adelantado de Navidad: tres puntos bajo el árbol.","Con la victoria, el turrón sabe mejor."],e:["Empate navideño: un punto para cada uno y nadie se queda sin turrón.","Reparto de regalos: un puntito para cada equipo."],p:["Esta vez Papá Noel se equivocó de equipo.","Carbón por hoy, pero el año que viene nos lo cobramos."],mvp:"Su regalo: una carta bajo el árbol.",des:"Otro paquete más para el árbol.",cierre:"Feliz Navidad desde el Truskulus. ¿Quién será el próximo en abrir regalo?",tags:" #NavidadFutbolera"},
@@ -688,10 +690,11 @@ function avisos(){
     if(best.length) out.push({c:"verde",i:"carta",t:"Tienes un sobre de la J"+j,d:mia?"Pista: una de las cartas es tuya.":"Ábrelo para ver quién ha sacado carta.",b:"Abrir",a:`data-vercartas="${j}"`,info:true});
   }
   const me=yo&&byId(yo); if(CLOUD&&me&&!recorteDe(me)&&!S.photos[yo]&&!(DATA.fotos&&DATA.fotos[yo])) out.push({c:"",i:"foto",t:"Sube tu foto",d:"Sin ella, tu carta sale solo con tu dorsal.",b:"Subir",a:`data-player="${yo}"`});
+  if(CLOUD&&me&&!guardado("nomovil")&&!avisosOn()&&(puedeAvisar()||IOS||!instalada())&&/Android|iP(hone|ad|od)/.test(navigator.userAgent)) out.push({c:"verde",i:"campana",t:instalada()?"Activa los avisos":"Instala la app y activa los avisos",d:"Te recordamos hacer tu 7 y votar.",b:"Ver",a:'data-act="movil"'});
   return out.sort((a,b)=>["rojo","","verde"].indexOf(a.c)-["rojo","","verde"].indexOf(b.c));
 }
 const avisoHtml=v=>`<button class="aviso ${v.c}" ${v.a}><span class="tj">${IC[v.i]}</span><span class="grow"><b>${v.t}</b><span class="sub">${v.d}</span></span><span class="ir">${v.b}</span></button>`;
-function openAvisos(){const a=avisos();sheet(`<div class="grab"></div><div class="sec"><h2>Avisos</h2><button class="sub" data-act="close" style="font-weight:700;min-height:44px">Cerrar</button></div><div class="avisos" style="padding:0 16px 10px">${a.map(avisoHtml).join("")||`<div class="limpio">${IC.ok}No tienes nada pendiente.</div>`}</div>`)}
+function openAvisos(){const a=avisos();sheet(`<div class="grab"></div><div class="sec"><h2>Avisos</h2><button class="sub" data-act="close" style="font-weight:700;min-height:44px">Cerrar</button></div><div class="avisos" style="padding:0 16px 10px">${a.map(avisoHtml).join("")||`<div class="limpio">${IC.ok}No tienes nada pendiente.</div>`}${CLOUD&&ME?'<button class="btn ghost" data-act="movil">La app y los avisos en tu móvil</button>':""}</div>`)}
 
 /* ── Render e interacción ── */
 let vistaPrev=null;
@@ -742,6 +745,10 @@ document.addEventListener("click",e=>{
   if(d.act==="close"){ if(t.classList.contains("scrim")&&e.target.closest(".sheet"))return; sheet(""); return }
   if(d.act==="voltear"){voltear();return}
   if(d.act==="avisos") openAvisos();
+  else if(d.act==="movil"){guardado("nomovil","1");openMovil()}
+  else if(d.act==="instalar") instalarApp();
+  else if(d.act==="activaravisos") activarAvisos();
+  else if(d.act==="quitaravisos") quitarAvisos().then(()=>{toast("Avisos desactivados");openMovil()});
   else if(d.tab){tab=d.tab;sheet("");render();window.scrollTo(0,0)}
   else if(d.gotoev){tab="rank";rankView="jor";jsel=+d.gotoev;sheet("");render();document.getElementById("eventos").scrollIntoView()}
   else if(d.vercartas){abrirSobre(+d.vercartas)}
@@ -848,9 +855,9 @@ document.addEventListener("submit",async e=>{
   let r=claimed?await sb.auth.signInWithPassword(creds):await sb.auth.signUp({...creds,options:{data:{player_id:pid}}});
   if(!r.error&&!r.data.session) r=await sb.auth.signInWithPassword(creds);
   if(r.error){authErr=claimed?"PIN incorrecto.":"No se pudo crear el acceso: "+r.error.message;sheet(joinSheet(pid));return}
-  await loadCloud(); sheet(""); render();
+  await loadCloud(); sheet(""); render(); abreDesdeAviso(); repasaAvisos();
 });
-async function logout(){await sb.auth.signOut();ME=null;S.slots=[];S.cap=null;S.locked=false;CLAIMED=(await sb.rpc("claimed_players")).data||[];sheet("");render()}
+async function logout(){await quitarAvisos();await sb.auth.signOut();ME=null;S.slots=[];S.cap=null;S.locked=false;CLAIMED=(await sb.rpc("claimed_players")).data||[];sheet("");render()}
 async function loadCloud(){
   const[ms,js,ls,u,evs,vts,inj]=await Promise.all([sb.from("members").select("id,player_id,pos,photo"),sb.from("jornadas").select("jornada,kickoff"),
     sb.from("lineups").select("member_id,jornada,formation,slots,captain,confirmed"),sb.auth.getUser(),
@@ -973,7 +980,7 @@ async function cloudStart(){
     CLAIMED=(await sb.rpc("claimed_players")).data||[];
     const{data:{session}}=await sb.auth.getSession(); if(session) await loadCloud();
   }catch(err){console.warn(err);toast("Sin conexión con el servidor")}
-  booting=false; render(); setTimeout(prepararCartas,2500);
+  booting=false; render(); abreDesdeAviso(); repasaAvisos(); setTimeout(prepararCartas,2500);
 }
 let cerrado=closed();
 setInterval(()=>{if(document.hidden)return;const c=document.getElementById("cd");if(c)rodar(c,countdown());if(!cerrado&&closed()){cerrado=true;render()}},1000);

@@ -10,3 +10,16 @@ self.addEventListener("fetch",e=>{
     return res;
   }).catch(async()=>await caches.match(clave)||Response.error()));
 });
+
+/* Avisos: se muestran aunque la app esté cerrada; al tocarlos se abre la pantalla que toca */
+self.addEventListener("push",e=>{
+  let d={};try{d=e.data.json()}catch(_){}
+  e.waitUntil(self.registration.showNotification(d.t||"Fantasy Truskulus",{body:d.b||"",icon:"icono-192.png",badge:"insignia-96.png",tag:d.g||"truskulus",lang:"es",data:{u:d.u||""}}));
+});
+self.addEventListener("notificationclick",e=>{
+  e.notification.close(); const url=self.registration.scope+(e.notification.data&&e.notification.data.u||"");
+  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(async cs=>{
+    const c=cs.find(x=>x.url.startsWith(self.registration.scope)); if(!c) return self.clients.openWindow(url);
+    await c.focus().catch(()=>{}); return c.navigate(url).catch(()=>self.clients.openWindow(url));
+  }));
+});

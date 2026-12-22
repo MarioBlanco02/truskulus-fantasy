@@ -15,7 +15,7 @@ def fuente(nombre, ruta):        # tipografías incrustadas: la web y las imáge
     return f'@font-face{{font-family:"{nombre}";font-weight:1 1000;font-display:swap;src:url(data:font/woff2;base64,{b64}) format("woff2")}}'
 
 
-tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*EFECTOS*/", lee("src/efectos.js")).replace("/*ALBUM*/", lee("src/album.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
+tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*GORROS*/", lee("src/gorros.js")).replace("/*MOVIL*/", lee("src/movil.js")).replace("/*EFECTOS*/", lee("src/efectos.js")).replace("/*ALBUM*/", lee("src/album.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
 tpl = tpl.replace("/*FUENTES*/", fuente("Titulos", "assets/titulos.woff2") + fuente("Texto", "assets/texto.woff2"))
 
 
@@ -34,6 +34,8 @@ def recortes(en_archivos):       # en la web, retratos HD en archivos aparte (ca
 
 data = json.dumps(json.load(open("data.json", encoding="utf-8")), ensure_ascii=False, separators=(",", ":"))
 url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_ANON_KEY")
+if (key or "").startswith("eyJ") and "oxbjflzjyupnuqqmjiuc" in (url or ""):      # Supabase retira las claves antiguas a finales de 2026; esta es la pública nueva
+    key = "sb_publishable_cSoa2pg01Rcrd_u2rRHRuA_04_VQfOk"
 cfg = json.dumps({"url": url, "key": key}) if url and key else "null"
 lib = ('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>'
        if cfg != "null" else "")

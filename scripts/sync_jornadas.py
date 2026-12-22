@@ -19,7 +19,7 @@ def upsert(rows, merge):
         return
     req = urllib.request.Request(
         f"{URL}/rest/v1/jornadas?on_conflict=jornada", data=json.dumps(rows).encode(), method="POST",
-        headers={"apikey": KEY, "Authorization": f"Bearer {KEY}", "Content-Type": "application/json",
+        headers={"apikey": KEY, **({"Authorization": f"Bearer {KEY}"} if KEY.startswith("eyJ") else {}), "Content-Type": "application/json",
                  "Prefer": "resolution=" + ("merge-duplicates" if merge else "ignore-duplicates")})
     urllib.request.urlopen(req, timeout=30).read()
 

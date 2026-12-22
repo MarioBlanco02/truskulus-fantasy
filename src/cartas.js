@@ -188,7 +188,7 @@ const recorteDe=p=>!S.photos[p.id]&&typeof RECORTES!=="undefined"&&RECORTES[p.id
 async function retrato(p){const r=recorteDe(p);if(r)return{im:await loadImg(r.u),rec:r};return{im:await loadImg(S.photos[p.id]||(DATA.fotos&&DATA.fotos[p.id])),rec:null}}
 /* Jugador en grande: recorte si lo hay; si subió su foto, medallón; si no hay foto, su dorsal */
 function jugador(g,p,ft,cx,base,s,ed){
-  if(ft.im&&ft.rec){g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=s*.05;g.shadowOffsetX=s*.018;g.shadowOffsetY=s*.012;g.drawImage(ft.im,cx-s/2,base-s,s,s);g.restore();return}
+  if(ft.im&&ft.rec){g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=s*.05;g.shadowOffsetX=s*.018;g.shadowOffsetY=s*.012;g.drawImage(ft.im,cx-s/2,base-s,s,s);g.restore();gorro(g,ft.rec,cx-s/2,base-s,s/560,ed);return}
   const r=s*.36,cy=base-s*.47;
   g.save();g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=s*.05;g.shadowOffsetY=s*.02;circ(g,cx,cy,r*1.07,grad(g,cx-r,cy-r,cx+r,cy+r,ed.foil));g.restore();
   g.save();g.beginPath();g.arc(cx,cy,r,0,TAU);g.clip();g.fillStyle=ed.franja;g.fillRect(cx-r,cy-r,2*r,2*r);
@@ -200,7 +200,7 @@ function silueta(g,W,H,k){                         // esquinas opuestas cortadas
   const c=118-k*.6,r=Math.max(8,46-k);g.beginPath();g.moveTo(k+r,k);g.lineTo(W-k-c,k);g.lineTo(W-k,k+c);g.lineTo(W-k,H-k-r);g.quadraticCurveTo(W-k,H-k,W-k-r,H-k);g.lineTo(k+c,H-k);g.lineTo(k,H-k-c);g.lineTo(k,k+r);g.quadraticCurveTo(k,k,k+r,k);g.closePath();
 }
 const CW=1000,CH=1400,R4K=2.16;      // R4K: carta de 2160×3024 y carrusel de 2160×2700
-const claveCarta=(r,j,escala)=>{const p=r.p,f=S.photos[p.id]||(recorteDe(p)||{u:""}).u,h=hitoDe(p,j);return ["c6",escala,j,p.id,r.x.pts,r.x.goles,r.x.asist,f.length+f.slice(-24),p.value,p.pj,editionFor(j).label,ovrAt(p,j),h?h.n:0,p.cards.length].join("|")};
+const claveCarta=(r,j,escala)=>{const p=r.p,f=S.photos[p.id]||(recorteDe(p)||{u:""}).u,h=hitoDe(p,j);return ["c8",escala,j,p.id,r.x.pts,r.x.goles,r.x.asist,f.length+f.slice(-24),p.value,p.pj,editionFor(j).label,ovrAt(p,j),h?h.n:0,p.cards.length].join("|")};
 async function cardImage(r,j,escala=1){
   const {p,x}=r, ed=editionFor(j), ovr=ovrAt(p,j);
   const key=claveCarta(r,j,escala), hito=hitoDe(p,j);
@@ -218,7 +218,7 @@ async function cardImage(r,j,escala=1){
     g.textBaseline="alphabetic";g.textAlign="right";g.font=`800 54px ${FT}`;const cab=j==="T"?"TEMPORADA 26/27":"JORNADA "+j;
     const cw=g.measureText(cab).width;g.fillStyle=ed.franja;g.beginPath();g.roundRect(W-160-cw-44,52,cw+44,70,35);g.fill();g.fillStyle=ed.tinta;g.fillText(cab,W-160-22,105);
     destello(g,W,H,.5);
-    jugador(g,p,ft,W/2+30,base+42,770,ed);
+    jugador(g,p,ft,W/2+30,base+42,ft.rec&&GORROS[ed.escena]?690:770,ed);
     // franja inferior en diagonal
     g.save();g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=30;g.shadowOffsetY=-8;poli(g,[[0,base+44],[W,base-64],[W,H],[0,H]],ed.franja);g.restore();
     poli(g,[[0,base+44],[W,base-64],[W,base-46],[0,base+62]],metal);
@@ -256,7 +256,7 @@ async function escudoEn(g,id,nombre,cx,cy,r){
 }
 function pie(g,ed,c){g.fillStyle=c;g.font=`700 30px ${FB}`;g.textBaseline="alphabetic";g.textAlign="left";g.fillText(TEAM+" Fantasy",64,PH-44);g.textAlign="right";g.fillText("Temporada 2026/27",PW-64,PH-44)}
 async function instaImage(j){                       // portada: los protagonistas y el marcador
-  const best=entriesFor(j), ed=editionFor(j), m=matchOf(j), key="portada|"+j+"|"+best.map(r=>r.p.id+":"+r.x.pts).join(",")+"|"+ed.label;
+  const best=entriesFor(j), ed=editionFor(j), m=matchOf(j), key="portada2|"+j+"|"+best.map(r=>r.p.id+":"+r.x.pts).join(",")+"|"+ed.label;
   if(CARDS.has(key)) return CARDS.get(key);
   const fts=await Promise.all(best.map(r=>retrato(r.p)));await fuentes();
   const [c,g]=lienzo(), hz=915;

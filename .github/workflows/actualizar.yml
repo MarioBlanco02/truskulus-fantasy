@@ -3,6 +3,7 @@ name: Actualizar y publicar
 on:
   schedule:
     - cron: "0 7 * * 2"        # cada martes a las 07:00 UTC (08:00 o 09:00 en Madrid)
+    - cron: "0 7 * * 6"        # y cada sábado, para tener la hora confirmada del partido
   workflow_dispatch:           # botón "Run workflow" para actualizar a mano
   push:
     branches: [main]

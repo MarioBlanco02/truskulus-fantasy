@@ -1,2 +1,59 @@
-{"name":"Fantasy Truskulus","short_name":"Truskulus","lang":"es","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0b8344","theme_color":"#0b8344",
-"icons":[{"src":"icono-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icono-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icono-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+ "id": "./",
+ "name": "Fantasy Truskulus",
+ "short_name": "Truskulus",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0b8344",
+ "theme_color": "#0b8344",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "description": "El fantasy del Truskulus FC: tu 7, la votación del MVP y el álbum de cartas.",
+ "categories": [
+  "sports",
+  "games"
+ ],
+ "shortcuts": [
+  {
+   "name": "Mi 7",
+   "url": "./#siete",
+   "icons": [
+    {
+     "src": "icono-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Álbum",
+   "url": "./#cartas",
+   "icons": [
+    {
+     "src": "icono-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
