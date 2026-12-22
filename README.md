@@ -87,9 +87,11 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 
 ## Diseño: cartas, carrusel y avisos
 
-- `src/cartas.js` dibuja las cartas y el carrusel de Instagram; `src/estilos.css` es el diseño de la app. `build.py` los inserta en la web junto con `assets/` (tipografías Sofia Sans, licencia OFL, y `recortes.json`, los retratos sin fondo con el mismo encuadre).
+- `src/cartas.js` dibuja las cartas y el carrusel de Instagram; `src/estilos.css` es el diseño de la app. `build.py` los inserta en la web junto con `assets/` (tipografías Sofia Sans, licencia OFL, y los retratos: `recortes/` en HD y `recortes.json` con los avatares).
 - **Ediciones por fecha** (solo las que coinciden con jornadas): Halloween, Black Friday, Navidad, Invierno, San Valentín, Primavera y Fin de temporada. **Por lo que pasa en el campo:** Revancha (ganar a quien nos ganó en la ida), Goleada (6 goles o más) y Gran duelo (rival entre los 3 primeros). Si no hay ninguna, En forma.
 - **Cartas especiales por acumular:** 2.ª carta de la temporada, Doble IF; 3.ª, Triple IF; 4.ª, Leyenda. Son un reconocimiento: no cambian puntos, media ni valor de mercado.
 - **Carrusel:** portada, una imagen por carta, cartas especiales y resumen del partido, numeradas en orden.
 - **Avisos** (`avisos()`): votar, confirmar el 7, anotar asistencias, cartas nuevas y foto. Rojo si queda poco (24 h para votar, 48 h para el 7).
 - Si un jugador sube su foto desde la app, sustituye a su recorte y sale en un medallón.
+- **Resolución:** la carta se descarga a 2160×3024 y el carrusel a 2160×2700. La nitidez de las caras depende de la foto original (las de la liga eran de 128×128).
+- J2 y J3 no aparecen en Jornadas, Ranking ni fichas; siguen calibrando el valor de mercado y sus cartas siguen en el álbum.

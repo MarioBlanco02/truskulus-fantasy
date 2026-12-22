@@ -183,14 +183,14 @@ function jugador(g,p,ft,cx,base,s,ed){
 function silueta(g,W,H,k){                         // esquinas opuestas cortadas: la forma propia de los cromos del Truskulus
   const c=118-k*.6,r=Math.max(8,46-k);g.beginPath();g.moveTo(k+r,k);g.lineTo(W-k-c,k);g.lineTo(W-k,k+c);g.lineTo(W-k,H-k-r);g.quadraticCurveTo(W-k,H-k,W-k-r,H-k);g.lineTo(k+c,H-k);g.lineTo(k,H-k-c);g.lineTo(k,k+r);g.quadraticCurveTo(k,k,k+r,k);g.closePath();
 }
-const CW=1000,CH=1400;
+const CW=1000,CH=1400,R4K=2.16;      // R4K: carta de 2160×3024 y carrusel de 2160×2700
 async function cardImage(r,j,escala=1){
   const {p,x}=r, ed=editionFor(j), ovr=ovrAt(p,j), foto=S.photos[p.id];
   const key=["c4",escala,j,p.id,x.pts,x.goles,x.asist,r.vp,foto?foto.length:0,p.value,p.pj,ed.label,ovr,p.cards.length].join("|");
   if(CARDS.has(key)) return CARDS.get(key);
   const tarea=(async()=>{
     const [ft,cr]=await Promise.all([retrato(p),loadImg(DATA.escudos&&DATA.escudos[TEAM_ID]),fuentes()]);
-    const W=CW,H=CH,c=document.createElement("canvas");c.width=W*escala;c.height=H*escala;const g=c.getContext("2d");g.scale(escala,escala);g.imageSmoothingQuality="high";
+    const W=CW,H=CH,c=document.createElement("canvas");c.width=Math.round(W*escala);c.height=Math.round(H*escala);const g=c.getContext("2d");g.scale(escala,escala);g.imageSmoothingQuality="high";
     const base=930, metal=grad(g,0,0,W,H,[ed.foil[0],ed.foil[1],ed.foil[3],ed.foil[2],ed.foil[1],ed.foil[0],ed.foil[2]]);
     silueta(g,W,H,0);g.fillStyle=metal;g.fill();
     g.save();silueta(g,W,H,24);g.clip();
@@ -226,8 +226,8 @@ async function cardImage(r,j,escala=1){
 
 /* ── Publicación de Instagram: carrusel 4:5 ── */
 const PW=1080,PH=1350;
-function lienzo(){const c=document.createElement("canvas");c.width=PW;c.height=PH;const g=c.getContext("2d");g.imageSmoothingQuality="high";return[c,g]}
-const cerrar=(c,key)=>{const o={url:c.toDataURL("image/png"),canvas:c};CARDS.set(key,o);return o};
+function lienzo(){const c=document.createElement("canvas");c.width=PW*2;c.height=PH*2;const g=c.getContext("2d");g.scale(2,2);g.imageSmoothingQuality="high";return[c,g]}
+const cerrar=(c,key)=>{const o={url:c.toDataURL("image/jpeg",.95),canvas:c};CARDS.set(key,o);return o};
 async function escudoEn(g,id,nombre,cx,cy,r){
   const im=await loadImg(DATA.escudos&&DATA.escudos[id]);g.save();g.shadowColor="rgba(0,0,0,.35)";g.shadowBlur=18;circ(g,cx,cy,r,"#fff");g.restore();
   if(im){g.save();g.beginPath();g.arc(cx,cy,r*.93,0,TAU);g.clip();g.drawImage(im,cx-r*.93,cy-r*.93,r*1.86,r*1.86);g.restore()}
@@ -256,7 +256,7 @@ async function instaImage(j){                       // portada: los protagonista
 async function cardPost(r,j){                      // una carta: el nombre en grande repetido y la carta inclinada encima
   const ed=editionFor(j), key="post4|"+j+"|"+r.p.id+"|"+ovrAt(r.p,j)+"|"+ed.label+"|"+r.x.pts+"|"+r.p.value;
   if(CARDS.has(key)) return CARDS.get(key);
-  const cd=await cardImage(r,j), [c,g]=lienzo(), nm=r.p.n.toUpperCase();
+  const cd=await cardImage(r,j,R4K), [c,g]=lienzo(), nm=r.p.n.toUpperCase();
   g.fillStyle=grad(g,0,0,PW,PH,[ed.cielo[1],ed.cielo[1],ed.cielo[0]]);g.fillRect(0,0,PW,PH);rayos(g,PW/2,PH*.48,1300,20,`rgba(${ed.luz},.12)`,.1);
   g.textAlign="center";g.textBaseline="alphabetic";const s=ajusta(g,nm,PW-70,460),n=Math.ceil(PH/(s*.8))+1;
   g.lineWidth=3;for(let k=0;k<n;k++){g.globalAlpha=.55;g.strokeStyle=ed.rotulo;g.strokeText(nm,PW/2,s*.74+36+k*s*.8)}g.globalAlpha=1;g.fillStyle=ed.rotulo;g.fillText(nm,PW/2,s*.74+36);
@@ -298,5 +298,5 @@ function carrusel(j){
   entriesFor(j).forEach(r=>out.push(["carta-"+s(r.p.n),()=>cardPost(r,j)]));
   hitosEn(j).forEach(r=>out.push([s(HITOS[r.hito].label)+"-"+s(r.p.n),()=>cardPost(r,"H"+r.hito)]));
   out.push(["resumen",()=>resumenPost(j)]);
-  return out.map(([n,f],i)=>({nombre:`instagram-J${j}-${i+1}-${n}.png`,f}));
+  return out.map(([n,f],i)=>({nombre:`instagram-J${j}-${i+1}-${n}.jpg`,f}));
 }

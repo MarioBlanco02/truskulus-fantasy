@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Genera index.html insertando data.json y, si existen SUPABASE_URL y SUPABASE_ANON_KEY, la conexión a Supabase."""
 import base64
+import hashlib
 import json
 import os
 
@@ -15,24 +16,38 @@ def fuente(nombre, ruta):        # tipografías incrustadas: la web y las imáge
 
 tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
 tpl = tpl.replace("/*FUENTES*/", fuente("Titulos", "assets/titulos.woff2") + fuente("Texto", "assets/texto.woff2"))
-tpl = tpl.replace("/*RECORTES*/", lee("assets/recortes.json"))
+
+
+def recortes(en_archivos):       # en la web, retratos HD en archivos aparte (cargan cuando hacen falta); en el resto, incrustados
+    out = json.loads(lee("assets/recortes.json"))
+    for k, v in out.items():
+        crudo = open(f"assets/recortes/{k}.webp", "rb").read()
+        if en_archivos:
+            v["u"] = f"img/{k}-{hashlib.sha1(crudo).hexdigest()[:8]}.webp"
+            os.makedirs("site/img", exist_ok=True)
+            open("site/" + v["u"], "wb").write(crudo)
+        else:
+            v["u"] = "data:image/webp;base64," + base64.b64encode(crudo).decode()
+    return json.dumps(out, separators=(",", ":"))
+
+
 data = json.dumps(json.load(open("data.json", encoding="utf-8")), ensure_ascii=False, separators=(",", ":"))
 url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_ANON_KEY")
 cfg = json.dumps({"url": url, "key": key}) if url and key else "null"
 lib = ('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>'
        if cfg != "null" else "")
 html = tpl.replace("/*DATA*/", data).replace("/*CONFIG*/", cfg).replace("<!--SUPABASE_SCRIPT-->", lib)
-open("index.html", "w", encoding="utf-8").write(html)   # versión para el Artifact (sin envoltorio)
+open("index.html", "w", encoding="utf-8").write(html.replace("/*RECORTES*/", recortes(False)))   # versión para el Artifact (sin envoltorio)
 
 # Versión autónoma para publicar en una web (GitHub Pages)
 os.makedirs("site", exist_ok=True)
 page = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-        '<meta name="theme-color" content="#0b8344">' + html + "</html>")
+        '<meta name="theme-color" content="#0b8344">' + html.replace("/*RECORTES*/", recortes(True)) + "</html>")
 open("site/index.html", "w", encoding="utf-8").write(page)
 # Versión sin servidor (solo para generar la publicación semanal desde la automatización; no se publica)
 os.makedirs("site-local", exist_ok=True)
 local = tpl.replace("/*DATA*/", data).replace("/*CONFIG*/", "null").replace("<!--SUPABASE_SCRIPT-->", "")
 open("site-local/index.html", "w", encoding="utf-8").write('<!doctype html><html lang="es"><head><meta charset="utf-8">'
-    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' + local + "</html>")
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' + local.replace("/*RECORTES*/", recortes(False)) + "</html>")
 print("index.html y site/index.html generados", "con Supabase" if lib else "en modo local")
