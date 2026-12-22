@@ -9,6 +9,7 @@
 <div class="app" id="app"></div>
 <div class="tabs"><nav id="tabs" aria-label="Secciones" role="tablist"></nav></div>
 <div id="layer"></div>
+<div id="adios" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
@@ -27,7 +28,17 @@ const VALUE0 = 5.0, VALUE_MIN = 1.0, VALUE_MAX = 25;
 const MVP_BONUS = [3,2,1];          // 1.º, 2.º y 3.º más votados del partido
 const MAX_ENCAJADOS = 2;           // "portería a cero" cuenta si encajamos 2 goles o menos
 const POINTS = {juega:2, gol:4, golDEF:2, golPOR:4, asist:3, porteria:3, mvp:3, amarilla:-1, roja:-3, ausente:-3};
-const RULES = [["Juega el partido","+2"],["Gol","+4"],["Gol jugando de defensa / portero","+2 / +4 extra"],["Asistencia","+3"],["Portería a cero: 2 goles o menos (de POR o DEF)","+3"],["MVP (el más votado)","+3"],["2.º más votado","+2"],["3.º más votado","+1"],["Tarjeta amarilla","-1"],["Tarjeta roja","-3"],["Está en tu 7 y no se presenta","-3"],["Capitán","puntos x2"]];
+// Baremo 2: vale desde esta jornada. Las anteriores conservan los puntos con los que se jugaron.
+let REGLAS2_DESDE = 10;
+const R2 = {victoria:2, empate:1, triplete:3, cero:5};
+const reglas2=j=>j>=REGLAS2_DESDE;
+const RULES = [
+  ["Partido",[["Jugar el partido","+2"],["Victoria del equipo","+2",1],["Empate","+1",1],["Está en tu 7 y no se presenta","-3"]]],
+  ["Ataque",[["Gol","+4"],["Gol jugando de defensa","+6"],["Gol jugando de portero","+8"],["Triplete: 3 goles o más","+3",1],["Asistencia","+3"]]],
+  ["Portero y defensas",[["Sin encajar ningún gol","+5",1],["Encajar 1 o 2 goles","+3"]]],
+  ["Votación del MVP",[["El más votado","+3"],["El segundo","+2"],["El tercero","+1"]]],
+  ["Tarjetas",[["Amarilla","-1"],["Roja","-3"]]],
+  ["Capitán",[["Todos sus puntos","x2"],["Si no se presenta, el castigo no se dobla","-3",1]]]];
 const POS = {POR:"Portero",DEF:"Defensa central",LAT:"Lateral",MED:"Centrocampista",DEL:"Delantero"};
 const POS_CORTO = {POR:"POR",DEF:"CEN",LAT:"LAT",MED:"MED",DEL:"DEL"};
 // Cada jugador tiene 1 o 2 posiciones (clave: nombre y apellido sin tildes). Se cambian aquí y se publica.
@@ -72,7 +83,9 @@ if(!CLOUD){try{Object.assign(S,JSON.parse(localStorage.getItem("ft2")||"{}"))}ca
 function persist(){
   if(CLOUD){clearTimeout(saveTimer);saveTimer=setTimeout(saveLineup,500);return}
   try{localStorage.setItem("ft2",JSON.stringify(S))}catch(e){}
+  if(porSellar){porSellar=false;setTimeout(sellar)}
 }
+let porSellar=false;                              // el 7 se acaba de confirmar: se celebra cuando está guardado
 let EVENTS=S.events||[], VOTES=S.votes||[], EVMAP={}, JK={}, INJ=S.injuries||INJ_DEFAULT;
 const injuredAt=(pid,j)=>INJ.some(r=>r.player_id===pid&&j>=r.since&&(r.until==null||j<=r.until));
 const LOCAL_ME={id:"local",player_id:null};
@@ -86,7 +99,7 @@ const isAdmin=()=>CLOUD?!!(ME&&ADMIN_PLAYERS.includes(ME.player_id)):(!!window.c
 const canEdit=p=>!CLOUD||(ME&&ME.player_id===p.id);
 const mail=pid=>"p"+pid+"@fantasy-truskulus.com";
 function toast(msg){
-  const t=document.getElementById("toast"); t.textContent=msg; t.hidden=false;
+  const t=document.getElementById("toast"); t.hidden=true; void t.offsetWidth; t.textContent=msg; t.hidden=false;
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.hidden=true},2200);
 }
 
@@ -123,7 +136,8 @@ const closed = ()=>Date.now()>=NEXT.when.getTime();
 function countdown(){
   const ms=NEXT.when-Date.now(); if(ms<=0) return "Cerrado";
   const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
-  return (d?d+"d ":"")+h+"h "+String(m).padStart(2,"0")+"m";
+  const s=Math.floor(ms%6e4/1e3), dd=n=>String(n).padStart(2,"0");
+  return d?d+"d "+h+"h "+dd(m)+"m":h+"h "+dd(m)+"m "+dd(s)+"s";
 }
 
 /* ── Puntuación, valor de mercado y rendimiento ── */
@@ -140,24 +154,24 @@ function scoreOf(p,m){
   const asist=ov("asist")??r.asistencias, amar=ov("amarilla")??r.amarillas, roja=ov("roja")??r.rojas;
   const vb=voteBonus(m.jornada), vv=vb?vb.get(p.id):(r.mvp?{bonus:MVP_BONUS[0],lugar:1}:null);
   let pts=POINTS.juega, ev=[], parts=[["Juega el partido",POINTS.juega]];
+  if(reglas2(m.jornada)){
+    const gf=m.esLocal?m.golesLocal:m.golesVisitante, res=gf>conc?["Victoria",R2.victoria]:gf===conc?["Empate",R2.empate]:null;
+    if(res){pts+=res[1];ev.push(res[0]);parts.push(res)}
+    if(r.goles>=3){pts+=R2.triplete;ev.push("Triplete");parts.push(["Triplete",R2.triplete])}
+  }
   if(r.goles){pts+=r.goles*POINTS.gol;ev.push(r.goles+(r.goles>1?" goles":" gol"));parts.push([r.goles+(r.goles>1?" goles":" gol"),r.goles*POINTS.gol])}
   if(asist){pts+=asist*POINTS.asist;ev.push(asist+" asist.");parts.push([asist+(asist>1?" asistencias":" asistencia"),asist*POINTS.asist])}
   if(vv){pts+=vv.bonus;ev.push(vv.lugar===1?"MVP":vv.lugar+".º más votado");parts.push([vv.lugar===1?"MVP del partido":vv.lugar+".º más votado",vv.bonus])}
   if(amar){pts+=amar*POINTS.amarilla;ev.push(amar+" amarilla"+(amar>1?"s":""));parts.push([amar+(amar>1?" amarillas":" amarilla"),amar*POINTS.amarilla])}
   if(roja){pts+=roja*POINTS.roja;ev.push(roja>1?roja+" rojas":"Roja");parts.push([roja>1?roja+" rojas":"Roja",roja*POINTS.roja])}
-  return {pts,ev,ausente:false,goles:r.goles,asist,cs:conc<=MAX_ENCAJADOS,parts};
+  return {pts,ev,ausente:false,goles:r.goles,asist,cs:conc<=MAX_ENCAJADOS,cero:conc===0&&reglas2(m.jornada),parts};
 }
-// Bonus por el hueco en que el compañero coloca al jugador: gol de defensa/portero y portería a cero
-function slotBonus(x,pos){
-  if(!x||x.ausente||x.lesion) return 0;
-  return (pos==="DEF"?x.goles*POINTS.golDEF:pos==="POR"?x.goles*POINTS.golPOR:0)+((pos==="POR"||pos==="DEF")&&x.cs?POINTS.porteria:0);
-}
-function slotParts(x,pos){                        // desglose del bonus por el hueco (el mismo cálculo que slotBonus)
+function slotParts(x,pos){                        // bonus por el hueco en que se coloca al jugador: gol de defensa o portero y portería a cero
   if(!x||x.ausente||x.lesion) return [];
   const out=[];
   if(pos==="DEF"&&x.goles) out.push(["Plus de defensa por "+(x.goles>1?x.goles+" goles":"el gol"),x.goles*POINTS.golDEF]);
   if(pos==="POR"&&x.goles) out.push(["Plus de portero por "+(x.goles>1?x.goles+" goles":"el gol"),x.goles*POINTS.golPOR]);
-  if((pos==="POR"||pos==="DEF")&&x.cs) out.push(["Portería a cero (máx. "+MAX_ENCAJADOS+" encajados)",POINTS.porteria]);
+  if((pos==="POR"||pos==="DEF")&&x.cs) out.push(x.cero?["Sin encajar ningún gol",R2.cero]:["Portería a cero (máx. "+MAX_ENCAJADOS+" encajados)",POINTS.porteria]);
   return out;
 }
 function compute(){
@@ -170,13 +184,14 @@ function compute(){
   // cartas: los mejores de cada jornada reciben una prima en su valor de mercado
   PLAYED.forEach(m=>bestOfRound(m.jornada).forEach((r,i)=>r.p.cards.push({j:m.jornada,place:i+1,ed:editionFor(m.jornada)})));
   const lastJ=PLAYED.length?PLAYED[PLAYED.length-1].jornada:null;
+  const media=new Map(PLAYED.map(m=>{const l=P.map(p=>p.log.find(x=>x.m===m)).filter(x=>x&&!x.ausente&&!x.lesion);return [m,l.length?sum(l.map(x=>x.pts))/l.length:0]}));
   P.forEach(p=>{
     p.award=p.cards.find(c=>c.j===lastJ)||null;     // carta especial vigente hasta el siguiente partido
     // valor de mercado: sube o baja con cada partido jugado, también J2 y J3
     let v=VALUE0; p.hist=[VALUE0];
     p.log.forEach(x=>{
       const card=p.cards.find(c=>c.j===x.m.jornada);
-      x.delta=(x.lesion?0:x.ausente?-0.5:clamp((x.pts-3)*0.25,-1.5,2.5))+(card?CARD_BONUS[card.place-1]:0);
+      x.delta=(x.lesion?0:x.ausente?-0.5:clamp((x.pts-(reglas2(x.m.jornada)?media.get(x.m):3))*0.25,-1.5,2.5))+(card?CARD_BONUS[card.place-1]:0);
       v=clamp(Math.round((v+x.delta)*10)/10,VALUE_MIN,VALUE_MAX); x.value=v; p.hist.push(v);
     });
     p.value=v; p.lastDelta=p.log.length?p.log[p.log.length-1].delta:0;
@@ -323,7 +338,7 @@ function viewLineup(){
       <div style="display:flex;gap:8px">${S.locked?`<button class="btn ghost" data-act="unlock" ${closed()?"disabled":""}>Editar</button>`:`<button class="btn ghost" data-act="clear" ${filled()?"":"disabled"}>Vaciar</button><button class="btn" data-act="lock" ${valid()&&!closed()?"":"disabled"}>Confirmar 7</button>`}</div>
     </div>
   </section>
-  <p class="note">Cada jugador tiene sus posiciones: el lateral juega de defensa o de interior por la banda. La posición cuenta según el hueco: gol de defensa +2 extra, de portero +4, y portería a cero (2 goles o menos) +3 para portero y defensas. Puedes editar hasta el inicio del partido.</p>`;
+  <p class="note">Cada jugador tiene sus posiciones: el lateral juega de defensa o de interior por la banda. Lo que cuenta es el hueco donde lo pongas: los goles de defensa y portero valen más, y ellos suman si encajamos poco. Tienes todo en Ranking, Baremo. Puedes editar hasta el inicio del partido.</p>`;
 }
 function viewMarket(){
   let r=P.filter(p=>mfilter==="ALL"||(mfilter==="HURT"?p.hurt:!p.hurt));
@@ -341,15 +356,25 @@ function viewMarket(){
 }
 const playedIds=m=>P.filter(p=>{const r=(DATA.estadisticas[m.matchId]||[]).find(x=>x.userId===p.id);return r&&r.jugo});
 const fmtClose=j=>new Date(kickoffOf(j)+VOTE_DAYS*864e5).toLocaleDateString("es-ES",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"});
+let BOLETA={j:null,ids:[]};                       // voto en curso: ids en orden (1.º, 2.º y 3.º)
+function votar(id){
+  const k=BOLETA.ids.indexOf(id);
+  if(k>=0) BOLETA.ids.splice(k,1); else if(BOLETA.ids.length<3) BOLETA.ids.push(id); else {toast("Ya tienes tres. Toca a uno para quitarlo");return}
+  vibra(8); pintaBoleta();
+}
+function pintaBoleta(){
+  document.querySelectorAll("[data-voto]").forEach(b=>{const k=BOLETA.ids.indexOf(+b.dataset.voto);b.dataset.p=k<0?"":k+1;b.setAttribute("aria-pressed",k>=0);b.querySelector(".puesto").textContent=k<0?"":k+1});
+  const f=3-BOLETA.ids.length;
+  document.querySelectorAll('[data-act="vote"]').forEach(b=>{b.disabled=f>0;b.textContent=f>0?(f===1?"Te falta 1":"Te faltan "+f):b.dataset.ok});
+}
 function votePanel(m){
   const j=m.jornada, pl=playedIds(m), meId=myPlayerId(), my=myVote(j);
   const canVote=voteOpen(j)&&(!CLOUD||(ME&&(!VOTE_ONLY_PLAYED||pl.some(p=>p.id===ME.player_id))));
   if(canVote){
-    const opts=cur=>`<option value="">Elige…</option>`+pl.filter(p=>p.id!==meId).map(p=>`<option value="${p.id}" ${cur===p.id?"selected":""}>${p.n}</option>`).join("");
-    const row=(k,l,pts)=>`<label class="votelabel"><span><b>${l}</b> <span class="sub">${pts}</span></span><select class="sel" id="v-${k}">${opts(my&&my[k])}</select></label>`;
-    return `<section class="glass card"><div><h3>Vota a los 3 mejores</h3><div class="sub">Cierra el ${fmtClose(j)}. No puedes votarte. El más votado es el MVP (+${MVP_BONUS[0]}), el 2.º suma +${MVP_BONUS[1]} y el 3.º +${MVP_BONUS[2]}.</div></div>
-      ${row("first","1.º","3 puntos")}${row("second","2.º","2 puntos")}${row("third","3.º","1 punto")}
-      <button class="btn" data-act="vote">${my?"Cambiar mi voto":"Enviar mi voto"}</button></section>`;
+    if(BOLETA.j!==j) BOLETA={j,ids:my?[my.first,my.second,my.third]:[]};
+    return `<section class="glass card"><div><h3>Vota a los 3 mejores</h3><div class="sub">Tócalos en orden: primero el MVP. Cierra el ${fmtClose(j)}.</div></div>
+      <div class="boleta">${pl.filter(p=>p.id!==meId).map(p=>`<button data-voto="${p.id}" aria-pressed="false"><span class="av" style="--s:64px">${faceOf(p,p.num)}</span><b>${p.n}</b><i class="puesto" aria-hidden="true"></i></button>`).join("")}</div>
+      <button class="btn" data-act="vote" data-ok="${my?"Cambiar mi voto":"Enviar mi voto"}">${my?"Cambiar mi voto":"Enviar mi voto"}</button></section>`;
   }
   if(!votesClosed(j)) return `<section class="glass card"><h3>Votación MVP</h3><p class="sub" style="margin:0">Solo votan quienes jugaron este partido. Los resultados se ven cuando cierre la votación.</p></section>`;
   const t=voteTally(j).slice(0,3), top=t.length?t[0].pts:0;
@@ -375,6 +400,7 @@ function matchLog(m){
     <span class="pill" style="justify-self:center">Cuenta para el fantasy</span></section>
   ${myLineupSection(m.jornada)}
   ${cardsSection(m.jornada)}
+  ${idealSection(m.jornada)}
   ${votePanel(m)}
   <div id="eventos">${eventsPanel(m)}</div>
   <section class="glass"><div class="sec"><h2>Rendimiento</h2><span class="eyebrow">Jornada ${m.jornada}</span></div>
@@ -384,9 +410,10 @@ function matchLog(m){
 }
 function viewRank(){
   const seg=(rankView==="jor"&&jsel===PLAYED[PLAYED.length-1].jornada?"":voteBanner())+`<div class="glass seg" role="group" aria-label="Vista"><button data-rv="fant" aria-pressed="${rankView==="fant"}">Fantasy</button><button data-rv="jor" aria-pressed="${rankView==="jor"}">Jornadas</button><button data-rv="cards" aria-pressed="${rankView==="cards"}">Álbum</button><button data-rv="reg" aria-pressed="${rankView==="reg"}">Baremo</button></div>`;
-  if(rankView==="reg") return seg+`<section class="glass"><div class="sec"><h2>Baremo</h2><span class="eyebrow">Desde la J${START_JORNADA}</span></div><div class="rules">${RULES.map(([k,v])=>`<span>${k}</span><span>${v}</span>`).join("")}</div></section>
-    <section class="glass card"><h3>Votación del MVP</h3><p class="sub" style="margin:0">Después de cada partido, quienes jugaron votan a los 3 mejores: 3, 2 y 1 puntos. No vale votarse. La votación cierra a los ${VOTE_DAYS} días del inicio del partido. El más votado es el MVP y suma +${MVP_BONUS[0]}, el segundo +${MVP_BONUS[1]} y el tercero +${MVP_BONUS[2]}. Si hay empate, los empatados suman lo mismo y se salta el puesto siguiente (dos primeros, luego tercero).</p></section>
-    <section class="glass card"><h3>Valor de mercado</h3><p class="sub" style="margin:0">Todos empiezan en ${money(VALUE0)}. Tras cada partido se mueve ${"según los puntos: por encima de 3 sube 0,25 M€ por punto (máx. +2,5) y por debajo baja. Si no se presenta, baja 0,5 M€. Quien consigue carta en una jornada recibe una prima extra: +0,5 M€ el 1.º y +0,3 M€ el 2.º."}</p></section>`;
+  if(rankView==="reg") return seg+`<section class="glass card"><h3>Cómo se puntúa</h3><p class="sub" style="margin:0">${reglas2(NEXT.jornada)&&!PLAYED.some(m=>reglas2(m.jornada))?`Lo marcado como nuevo empieza en la J${REGLAS2_DESDE}. `:""}Las jornadas J${START_JORNADA} a J${REGLAS2_DESDE-1} conservan los puntos con los que se jugaron.</p></section>
+    ${RULES.map(([g,rs])=>`<section class="glass"><div class="sec"><h2>${g}</h2></div><div class="rules">${rs.map(([k,v,n])=>`<span>${k}${n?' <i class="nuevo">Nuevo</i>':""}</span><span class="${v[0]==="-"?"neg":""}">${v}</span>`).join("")}</div></section>`).join("")}
+    <section class="glass card"><h3>Cómo se vota</h3><p class="sub" style="margin:0">Después de cada partido, quienes jugaron eligen a los 3 mejores, que reciben 3, 2 y 1 votos. No vale votarse. Se cierra a los ${VOTE_DAYS} días. Si hay empate, los empatados suman lo mismo y se salta el puesto siguiente.</p></section>
+    <section class="glass card"><h3>Valor de mercado</h3><p class="sub" style="margin:0">Todos empezaron en ${money(VALUE0)}. Desde la J${REGLAS2_DESDE}, el valor se mueve según lo que hagas respecto a la media del equipo en ese partido: 0,25 M€ por cada punto por encima o por debajo (máximo +2,5 y mínimo -1,5). Si no te presentas, baja 0,5 M€; si estás lesionado, no cambia. La carta del MVP suma otros 0,5 M€ y la del destacado, 0,3 M€.</p></section>`;
   if(rankView==="cards") return seg+viewAlbum();
   if(rankView==="jor"){
     const segj=`<div class="glass seg" role="group" aria-label="Jornada">${PLAYED.filter(x=>x.jornada>=START_JORNADA).map(x=>`<button data-j="${x.jornada}" aria-pressed="${x.jornada===jsel}">J${x.jornada}</button>`).join("")}</div>`;
@@ -464,6 +491,7 @@ const CARD_MIN = 6;                // puntos mínimos de la jornada para merecer
 const CARDS = new Map();
 // Ediciones: se eligen solas según la fecha del partido. Todas son diseños propios.
 /*CARTAS*/
+/*EFECTOS*/
 function bestOfRoundAntiguo(j){                  // regla hasta la J5: los 2 mejores por votos y, después, por puntos
   if(!votesClosed(j)) return [];
   const tally=voteTally(j), votes=tally.length?new Map(tally.map(t=>[t.p.id,t.pts])):new Map();
@@ -506,11 +534,14 @@ function cardsSection(j,title){
     <div class="cards dos"><span class="cardback">?</span><span class="cardback">?</span></div>
     <p class="sub" style="padding:0 18px 18px;margin:0">Se revelan solas cuando cierre la votación del MVP: ${fmtClose(j)}.</p></section>`;
   if(!best.length) return "";
-  const hs=j==="T"?[]:hitosEn(j);
+  const hs=j==="T"?[]:hitosEn(j), ed=editionFor(j), ultima=PLAYED.length&&PLAYED[PLAYED.length-1].jornada===j;
+  const pie=j==="T"||!isAdmin()?"":`<button class="btn ghost" data-insta="${j}" style="width:100%">Publicación para Instagram</button>`;
+  if(ultima&&!visto("cartas"+j)) return `<section class="glass"><div class="sec"><h2>Sobre de la J${j}</h2><span class="eyebrow">${best.length+hs.length===1?"1 carta":best.length+hs.length+" cartas"}</span></div>
+    <div style="display:grid;justify-items:center;gap:16px;padding:6px 18px 20px"><button class="espera" data-vercartas="${j}" aria-label="Abrir el sobre de la jornada ${j}">${sobreHtml(j,ed)}</button><button class="btn" data-vercartas="${j}" style="width:100%">Abrir el sobre</button>${pie}</div></section>`;
   return `<section class="glass"><div class="sec"><h2>${title||editionFor(j).titulo}</h2><span class="eyebrow">${j==="T"?"Temporada":"Jornada "+j}</span></div>
     <div class="cards ${best.length===2?"dos":""}">${best.map(r=>hueco(j+":"+r.p.id,r.p.n,editionFor(j))).join("")}</div>
     ${hs.length?`<div class="sec" style="padding-top:0"><h3>${hs.length>1?"Cartas especiales":"Carta especial"}</h3><span class="eyebrow">Por acumular cartas</span></div><div class="cards ${hs.length===2?"dos":""}">${hs.map(r=>hueco("H"+r.hito+":"+r.p.id,r.p.n,HITOS[r.hito])).join("")}</div>`:""}
-    ${j==="T"||!isAdmin()?"":`<div style="padding:0 18px 18px"><button class="btn ghost" data-insta="${j}" style="width:100%">Publicación para Instagram</button></div>`}</section>`;
+    ${pie||ultima?`<div style="padding:0 18px 18px;display:grid;gap:8px">${ultima?`<button class="btn ghost" data-vercartas="${j}" style="width:100%">Volver a abrir el sobre</button>`:""}${pie}</div>`:""}</section>`;
 }
 /* Las cartas se dibujan de una en una y solo cuando van a verse */
 let cola=Promise.resolve();
@@ -609,15 +640,14 @@ async function copyInsta(){
 async function openCard(key){
   const q=cartaDe(key); if(!q) return;
   const c=await cardImage(q.r,q.j,1.2), ed=editionFor(q.j);
-  sheet(`<div class="grab"></div><div class="profile"><div class="vitrina" id="vitrina"><div class="giro"><img src="${c.url}" alt="Carta ${ed.label} de ${q.r.p.n}"><span class="brillo"></span></div></div>
-    <div class="sub">${q.r.hito?`Se gana al llegar a ${q.r.hito} cartas: ${listaES(q.r.js.map(n=>"J"+n))}. Los puntos y goles son la suma de esas jornadas.`:"Mueve el dedo por la carta para girarla."}</div>
+  sheet(`<div class="grab"></div><div class="profile"><div class="vitrina" id="vitrina"><div class="giro"><div class="volteo"><div class="cara frente"><img src="${c.url}" alt="Carta ${ed.label} de ${q.r.p.n}"><span class="holo"></span><span class="brillo"></span></div>${dorsoHtml(q)}</div></div></div>
+    <div class="sub">${q.r.hito?`Se gana al llegar a ${q.r.hito} cartas: ${listaES(q.r.js.map(n=>"J"+n))}. Los puntos y goles son la suma de esas jornadas.`:"Mueve el dedo para inclinarla y tócala para darle la vuelta."}</div>
+    <button class="btn ghost" data-act="voltear" style="width:100%">Ver sus datos</button>
     <button class="btn" data-sharecard="${key}" style="width:100%">Compartir carta</button>
     ${isAdmin()?`<button class="btn ghost" data-sharepost="${key}" style="width:100%">Imagen para Instagram</button>`:""}
     <button class="btn ghost" data-act="close" style="width:100%">Cerrar</button></div>`);
   const v=document.getElementById("vitrina"), gi=v.firstElementChild;
-  v.addEventListener("pointermove",e=>{const b=v.getBoundingClientRect(),x=clamp((e.clientX-b.left)/b.width,0,1),y=clamp((e.clientY-b.top)/b.height,0,1);
-    gi.style.setProperty("--ry",(x-.5)*30+"deg");gi.style.setProperty("--rx",(.5-y)*22+"deg");gi.style.setProperty("--bx",x*100+"%");gi.style.setProperty("--by",y*100+"%")});
-  v.addEventListener("pointerleave",()=>["--rx","--ry"].forEach(k=>gi.style.setProperty(k,"0deg")));
+  inclinar(v,gi);
 }
 const nombreCarta=q=>norm(q.r.p.n).replace(/\W+/g,"-")+"-"+(q.j==="T"?"temporada":q.r.hito?norm(HITOS[q.r.hito].label).replace(/\W+/g,"-"):"J"+q.j);
 async function sharePost(key){const q=cartaDe(key);if(!q||!isAdmin())return;bajar([["instagram-"+nombreCarta(q)+".jpg",(await cardPost(q.r,q.j)).canvas]],"Carta de "+q.r.p.n)}
@@ -644,7 +674,7 @@ function avisos(){
   if(last&&j>=START_JORNADA&&eventsOpen(j)&&jugue&&!EVENTS.some(e=>e.jornada===j)) out.push({c:"",i:"acta",t:"Apunta las asistencias de la J"+j,d:"Nadie ha anotado asistencias ni tarjetas todavía.",b:"Anotar",a:`data-gotoev="${j}"`,tab:"rank"});
   if(last&&CLOUD&&votesClosed(j)&&now<kickoffOf(j)+(VOTE_DAYS+5)*864e5&&!visto("cartas"+j)){
     const best=bestOfRound(j), mia=best.find(r=>r.p.id===yo);
-    if(best.length) out.push({c:"verde",i:"carta",t:mia?"¡Has ganado carta en la J"+j+"!":"Ya están las cartas de la J"+j,d:mia?"Tu media sube a "+ovrNow(mia.p)+".":"Para "+best.map(r=>r.p.n).join(" y ")+".",b:"Ver",a:`data-vercartas="${j}"`,info:true});
+    if(best.length) out.push({c:"verde",i:"carta",t:"Tienes un sobre de la J"+j,d:mia?"Pista: una de las cartas es tuya.":"Ábrelo para ver quién ha sacado carta.",b:"Abrir",a:`data-vercartas="${j}"`,info:true});
   }
   const me=yo&&byId(yo); if(CLOUD&&me&&!recorteDe(me)&&!S.photos[yo]&&!(DATA.fotos&&DATA.fotos[yo])) out.push({c:"",i:"foto",t:"Sube tu foto",d:"Sin ella, tu carta sale solo con tu dorsal.",b:"Subir",a:`data-player="${yo}"`});
   return out.sort((a,b)=>["rojo","","verde"].indexOf(a.c)-["rojo","","verde"].indexOf(b.c));
@@ -653,16 +683,30 @@ const avisoHtml=v=>`<button class="aviso ${v.c}" ${v.a}><span class="tj">${IC[v.
 function openAvisos(){const a=avisos();sheet(`<div class="grab"></div><div class="sec"><h2>Avisos</h2><button class="sub" data-act="close" style="font-weight:700;min-height:44px">Cerrar</button></div><div class="avisos" style="padding:0 16px 10px">${a.map(avisoHtml).join("")||`<div class="limpio">${IC.ok}No tienes nada pendiente.</div>`}</div>`)}
 
 /* ── Render e interacción ── */
+let vistaPrev=null;
 function render(){
-  const gate=CLOUD&&!ME;
-  document.getElementById("app").innerHTML=gate?viewLogin():head()+({home:viewHome,lineup:viewLineup,market:viewMarket,rank:viewRank,liga:viewLiga})[tab]();
+  const gate=CLOUD&&!ME, app=document.getElementById("app"), tabs=document.getElementById("tabs");
+  const vista=[gate?(booting?"carga":"acceso"):tab,tab==="rank"?rankView:"",tab==="rank"&&rankView==="jor"?jsel:""].join("|"), nav=vista!==vistaPrev, segs=medirSegs();
+  const ix=v=>TABS.findIndex(x=>x[0]===(v||"").split("|")[0]);
+  app.classList.toggle("entra",nav); app.style.setProperty("--dx",nav&&ix(vistaPrev)>=0?Math.sign(ix(vista)-ix(vistaPrev)):0);
+  app.innerHTML=gate?viewLogin():head()+({home:viewHome,lineup:viewLineup,market:viewMarket,rank:viewRank,liga:viewLiga})[tab]();
   document.querySelector(".tabs").hidden=gate;
-  if(!gate) hydrateCards();
-  document.querySelectorAll(".seg").forEach(s=>{const b=s.querySelector('[aria-pressed="true"]');if(b)s.scrollLeft=b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2});
+  if(!gate){hydrateCards();pintaBoleta()}
+  document.querySelectorAll(".seg").forEach(s=>{const b=s.querySelector('[aria-pressed="true"]');if(b)s.scrollLeft=b.offsetLeft-(s.clientWidth-b.offsetWidth)/2});
+  moverSegs(segs);
   const av=gate?[]:avisos();
-  document.getElementById("tabs").innerHTML=TABS.map(([k,l,ic])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${ic}${l}${tab!==k&&av.some(a=>a.tab===k)?'<span class="globo" aria-label="Tienes algo pendiente"></span>':""}</button>`).join("");
+  if(!tabs.children.length) tabs.innerHTML='<i class="pildora"></i>'+TABS.map(([k,l,ic])=>`<button class="tab" role="tab" data-tab="${k}">${ic}${l}<span class="globo" hidden aria-label="Tienes algo pendiente"></span></button>`).join("");
+  tabs.style.setProperty("--t",Math.max(0,ix(tab)));
+  tabs.querySelectorAll(".tab").forEach(b=>{const k=b.dataset.tab;b.setAttribute("aria-selected",tab===k);b.lastElementChild.hidden=tab===k||!av.some(a=>a.tab===k)});
+  if(nav){vistaPrev=vista;contar(app);clearTimeout(render.t);render.t=setTimeout(()=>app.classList.remove("entra"),1300)}
 }
-function sheet(html){document.getElementById("layer").innerHTML=html?`<div class="scrim" data-act="close"><div class="sheet glass" role="dialog">${html}</div></div>`:"";if(html)hydrateCards()}
+function sheet(html){
+  const L=document.getElementById("layer"), prev=L.firstElementChild;
+  if(!html){if(prev)despedir(prev);L.innerHTML="";document.documentElement.classList.remove("abierta");return}
+  L.innerHTML=`<div class="scrim ${prev?"sigue":""}" data-act="close"><div class="sheet glass" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+  document.documentElement.classList.add("abierta");
+  const h=L.querySelector(".sheet"); arrastrable(h); h.focus({preventScroll:true}); hydrateCards(); pintaBoleta(); contar(h);
+}
 let pickIdx=null;
 function resizePhoto(file,cb){
   const img=new Image(), url=URL.createObjectURL(file);
@@ -682,25 +726,27 @@ document.addEventListener("change",e=>{
   });
 });
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-tab],[data-gotoev],[data-vercartas],[data-slot],[data-pick],[data-act],[data-j],[data-join],[data-ev],[data-gotovote],[data-card],[data-openvote],[data-mgr],[data-gotolineup],[data-sharecard],[data-sharepost],[data-insta],[data-shareinsta],[data-form],[data-cap],[data-injure],[data-heal],[data-mf],[data-ms],[data-rv],[data-player]"); if(!t)return;
+  const t=e.target.closest("[data-tab],[data-gotoev],[data-vercartas],[data-voto],[data-slot],[data-pick],[data-act],[data-j],[data-join],[data-ev],[data-gotovote],[data-card],[data-openvote],[data-mgr],[data-gotolineup],[data-sharecard],[data-sharepost],[data-insta],[data-shareinsta],[data-form],[data-cap],[data-injure],[data-heal],[data-mf],[data-ms],[data-rv],[data-player]"); if(!t)return;
   const d=t.dataset;
   if(d.act==="close"){ if(t.classList.contains("scrim")&&e.target.closest(".sheet"))return; sheet(""); return }
+  if(d.act==="voltear"){voltear();return}
   if(d.act==="avisos") openAvisos();
   else if(d.tab){tab=d.tab;sheet("");render();window.scrollTo(0,0)}
   else if(d.gotoev){tab="rank";rankView="jor";jsel=+d.gotoev;sheet("");render();document.getElementById("eventos").scrollIntoView()}
-  else if(d.vercartas){marcaVisto("cartas"+d.vercartas);tab="rank";rankView="cards";sheet("");render();window.scrollTo(0,0)}
+  else if(d.vercartas){abrirSobre(+d.vercartas)}
+  else if(d.voto){votar(+d.voto)}
   else if(d.player){sheet(profile(+d.player))}
   else if(d.injure){setInjury(+d.injure,true)}
   else if(d.heal){setInjury(+d.heal,false)}
   else if(d.slot!==undefined&&!t.disabled){pickIdx=+d.slot;sheet(pickSheet(pickIdx))}
-  else if(d.pick!==undefined&&!t.disabled){S.slots[pickIdx]=+d.pick||null;if(!S.slots.includes(S.cap))S.cap=null;persist();sheet("");render()}
+  else if(d.pick!==undefined&&!t.disabled){S.slots[pickIdx]=+d.pick||null;if(!S.slots.includes(S.cap))S.cap=null;persist();sheet("");render();if(+d.pick)caer(pickIdx)}
   else if(d.form&&!t.disabled){S.form=d.form;reconcile();persist();render()}
-  else if(d.cap&&!t.disabled){S.cap=+d.cap;persist();render()}
+  else if(d.cap&&!t.disabled){S.cap=+d.cap;persist();render();vibra(8);const c=document.querySelector(".pitch .cap");if(c)c.classList.add("pon")}
   else if(d.mf){mfilter=d.mf;render()}
   else if(d.ms){msort=d.ms;render()}
   else if(d.rv){rankView=d.rv;render()}
   else if(d.j){jsel=+d.j;render()}
-  else if(d.act==="lock"){S.locked=true;persist();render()}
+  else if(d.act==="lock"){S.locked=true;porSellar=true;persist();render()}
   else if(d.act==="unlock"){S.locked=false;persist();render()}
   else if(d.act==="logout"){logout()}
   else if(d.act==="vote"){sendVote()}
@@ -737,11 +783,11 @@ function voteBanner(){
     :`<div class="glass limpio"><span class="sub">La votación de la J${j} está abierta hasta el ${fmtClose(j)}. Solo votan quienes jugaron.</span></div>`;
 }
 function openVote(j){
-  jsel=j; const m=matchOf(j);
+  jsel=j; BOLETA={j:null,ids:[]}; const m=matchOf(j);
   sheet(`<div class="grab"></div><div style="padding:6px 0 0">${votePanel(m)}</div><div style="padding:0 16px"><button class="btn ghost" data-act="close" style="width:100%">Cerrar</button></div>`);
 }
 async function sendVote(){
-  const j=jsel, v={first:+document.getElementById("v-first").value,second:+document.getElementById("v-second").value,third:+document.getElementById("v-third").value};
+  const j=jsel, [first,second,third]=BOLETA.j===j?BOLETA.ids:[], v={first,second,third};
   if(!v.first||!v.second||!v.third){toast("Elige a los tres");return}
   if(new Set([v.first,v.second,v.third]).size<3){toast("No puedes repetir jugadores");return}
   const row={jornada:j,voter:meRow().id,...v};
@@ -749,7 +795,7 @@ async function sendVote(){
   const i=VOTES.findIndex(x=>x.jornada===j&&x.voter===row.voter);
   if(i>=0)VOTES[i]=row;else VOTES.push(row);
   if(!CLOUD)persistLocal();
-  toast("Voto guardado");compute();sheet("");render();
+  compute();sheet("");render();toast("Voto guardado");confeti({y:.75,n:70});vibra([12,40,12]);
 }
 async function setInjury(pid,on){
   if(on){
@@ -765,7 +811,7 @@ async function setInjury(pid,on){
   compute();reconcile();persist();render();sheet(profile(pid));toast(on?"Marcado como lesionado":"Marcado como recuperado");
 }
 function viewLogin(){
-  if(booting) return `<section class="glass empty"><h2>Cargando…</h2></section>`;
+  if(booting) return `<section class="glass empty"><div class="carga">${crest(TEAM_ID,TEAM,96)}</div><h2>Saltando al campo…</h2></section>`;
   const claimed=new Set(CLAIMED);
   return `<header class="campo alto" style="text-align:center">${LINEAS}<div style="display:grid;gap:10px;justify-items:center;padding:14px 0 10px">${crest(TEAM_ID,TEAM,112)}<h1 style="font-size:52px">Fantasy Truskulus</h1><div style="font-weight:600;max-width:32ch">Elige tu ficha. La primera vez creas un PIN de 4 cifras; después entras con él.</div></div></header>
   <section class="glass"><div class="list">${[...P].sort((a,b)=>(Number(a.num)||999)-(Number(b.num)||999)).map(p=>`<button class="row" data-join="${p.id}"><div class="av">${faceOf(p,p.num)}</div>
@@ -810,6 +856,9 @@ async function saveLineup(){
   if(!ME)return;
   const row={member_id:ME.id,jornada:NEXT.jornada,formation:S.form,slots:S.slots.map(x=>x||0),captain:S.cap||null,confirmed:S.locked};
   const{error}=await sb.from("lineups").upsert(row,{onConflict:"member_id,jornada"});
+  const sello=porSellar; porSellar=false;
+  if(error&&sello){S.locked=false;render()}          // sin guardar no hay 7 confirmado
+  if(!error&&sello&&S.locked) sellar();
   toast(error?(closed()?"El 7 ya está cerrado":"No se pudo guardar. Inténtalo otra vez"):(S.locked?"7 confirmado":"Guardado"));
 }
 function lineupBreakdown(l){
@@ -819,7 +868,7 @@ function lineupBreakdown(l){
     const p=id&&byId(id); if(!p) return null;
     const x=p.log.find(y=>y.m.matchId===m.matchId);
     if(!x) return {p,pos:plan[i],i,parts:[["Sin datos del partido",0]],sub:0,cap:false,total:0};
-    const parts=[...x.parts,...slotParts(x,plan[i])], sub=sum(parts.map(q=>q[1])), cap=id===l.captain, tot=cap?sub*2:sub;
+    const parts=[...x.parts,...slotParts(x,plan[i])], sub=sum(parts.map(q=>q[1])), cap=id===l.captain, tot=cap&&!(x.ausente&&reglas2(l.jornada))?sub*2:sub;
     total+=tot; return {p,pos:plan[i],i,parts,sub,cap,total:tot};
   }).filter(Boolean);
   return {rows,total,m,plan,l,confirmed:!!l.confirmed};
@@ -829,20 +878,52 @@ function lineupFor(j,memberId){                  // el 7 de esa jornada: el tuyo
   if(CLOUD) return LINEUPS.find(l=>l.member_id===(memberId||(ME&&ME.id))&&l.jornada===j)||null;
   return S.slots.some(Boolean)?{jornada:j,formation:S.form,slots:S.slots,captain:S.cap,confirmed:true}:null;
 }
-function lineupView(bd,titulo){
+function campoPuntos(bd,etiqueta){
   const idx={POR:[],DEF:[],MED:[],DEL:[]}; bd.rows.forEach(r=>idx[r.pos].push(r));
   const slot=r=>`<span class="slot filled" style="width:84px"><span class="shirt">${faceOf(r.p,r.p.num)}</span>${r.cap?'<span class="cap">C</span>':""}
     <span class="nm">${r.p.n}</span><span class="pp ${r.total<0?"neg":""}">${fmt(r.total)}</span></span>`;
+  return `<div class="pitch" style="margin:0 12px 12px" aria-label="${etiqueta}"><span class="area"></span>${["DEL","MED","DEF","POR"].map(pos=>`<div class="line">${idx[pos].map(slot).join("")}</div>`).join("")}</div>`;
+}
+function lineupView(bd,titulo){
   const pendiente=!votesClosed(bd.m.jornada);
   return `<section class="glass"><div class="sec"><h2>${titulo}</h2><span class="eyebrow">J${bd.m.jornada} · ${bd.l.formation}</span></div>
     <div style="padding:0 16px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px">
       <div><div class="eyebrow">Puntos de la jornada</div><div class="num" style="font-size:44px;font-weight:800;line-height:1">${fmt(bd.total)}</div></div>
       <div class="sub" style="text-align:right;max-width:55%">${!votesClosed(bd.m.jornada)&&voteOpen(bd.m.jornada)?`<button class="chip" data-openvote="${bd.m.jornada}" style="color:var(--accent);font-weight:700;margin-bottom:4px">Votar MVP</button><br>`:""}${bd.confirmed?"":"7 sin confirmar: no cuenta para la clasificación. "}${pendiente?"Faltan los puntos de la votación del MVP (cierra el "+fmtClose(bd.m.jornada)+").":""}</div></div>
-    <div class="pitch" style="margin:0 12px 12px" aria-label="Alineación con puntos"><span class="area"></span>${["DEL","MED","DEF","POR"].map(pos=>`<div class="line">${idx[pos].map(slot).join("")}</div>`).join("")}</div>
+    ${campoPuntos(bd,"Alineación con puntos")}
     <div class="list">${[...bd.rows].sort((a,b)=>b.total-a.total).map(r=>`<button class="row" data-player="${r.p.id}" style="align-items:flex-start"><div class="av">${faceOf(r.p,r.p.num)}</div>
       <div class="grow"><b>${r.p.n} <span class="sub">de ${POS[r.pos]||r.pos}</span></b>
-        <div class="chips">${r.parts.map(([l,v])=>`<span class="chip ${v<0?"neg":""}">${v?fmt(v)+" ":""}${l}</span>`).join("")}${r.cap?`<span class="chip" style="background:var(--cta);color:var(--cta-fg);border-color:transparent">Capitán x2 (${fmt(r.sub)} + ${fmt(r.sub)})</span>`:""}</div></div>
+        <div class="chips">${r.parts.map(([l,v])=>`<span class="chip ${v<0?"neg":""}">${v?fmt(v)+" ":""}${l}</span>`).join("")}${r.cap?`<span class="chip" style="background:var(--cta);color:var(--cta-fg);border-color:transparent">${r.total===r.sub&&r.sub?"Capitán: el castigo no se dobla":`Capitán x2 (${fmt(r.sub)} + ${fmt(r.sub)})`}</span>`:""}</div></div>
       <div class="pts ${r.total<0?"neg":""}">${fmt(r.total)}</div></button>`).join("")}</div></section>`;
+}
+/* El 7 que más habría sumado en una jornada, con capitán y sin límite de presupuesto */
+const IDEAL=new Map();
+function sieteIdeal(j){
+  const m=PLAYED.find(x=>x.jornada===j); if(!m||!votesClosed(j)) return null;
+  const js=P.map(p=>({p,x:p.log.find(y=>y.m===m)})).filter(o=>o.x&&!o.x.ausente&&!o.x.lesion); if(js.length<7) return null;
+  const clave=j+"|"+js.map(o=>o.p.id+":"+o.x.pts).join(); if(IDEAL.has(clave)) return IDEAL.get(clave);
+  const portero=js.some(o=>o.p.pos.includes("POR")), vale=(o,rol)=>rol==="POR"?(!portero||o.p.pos.includes("POR")):o.p.pos.some(q=>ROLE_OK[rol].includes(q));
+  let top=null;
+  for(const f in FORMS){
+    const plan=planFor(f); let est=new Map([[0,{t:0,s:[],c:null}]]);           // clave: jugadores usados y si ya hay capitán
+    FORMS[f].forEach((rol,i)=>{
+      const sig=new Map(), pon=(k,e)=>{const a=sig.get(k);if(!a||e.t>a.t)sig.set(k,e)};
+      est.forEach((e,k)=>js.forEach((o,n)=>{
+        const bit=2<<n; if(k&bit||!vale(o,rol)) return;
+        const v=o.x.pts+sum(slotParts(o.x,plan[i]).map(q=>q[1])), s=[...e.s,o.p.id];
+        pon(k|bit,{t:e.t+v,s,c:e.c}); if(!(k&1)) pon(k|bit|1,{t:e.t+2*v,s,c:o.p.id});
+      })); est=sig;
+    });
+    est.forEach(e=>{if(e.c&&(!top||e.t>top.t))top={...e,f}});
+  }
+  const out=top&&lineupBreakdown({jornada:j,formation:top.f,slots:top.s,captain:top.c,confirmed:true}); IDEAL.set(clave,out); return out;
+}
+function idealSection(j){
+  const b=j>=START_JORNADA&&sieteIdeal(j); if(!b) return "";
+  const l=lineupFor(j), mio=l&&l.confirmed&&lineupBreakdown(l), pc=mio?clamp(Math.round(mio.total/b.total*100),0,100):null;
+  return `<section class="glass"><div class="sec"><h2>El 7 ideal</h2><span class="eyebrow">Sin mirar el presupuesto</span></div>
+    ${mio?`<div style="padding:0 18px 14px"><div class="fila"><span class="sub">Tu 7 sacó ${mio.total} de ${b.total} puntos</span><b class="num" style="font-size:28px;line-height:1">${pc} %</b></div><div class="meter" style="margin-top:8px"><i style="width:${pc}%"></i></div></div>`:`<p class="sub" style="padding:0 18px 12px;margin:0">El máximo posible era de ${b.total} puntos.</p>`}
+    ${campoPuntos(b,"El 7 ideal con puntos")}</section>`;
 }
 function myLineupSection(j){
   if(j<START_JORNADA) return "";
@@ -854,20 +935,23 @@ function openManager(id){
   for(const j of js){const l=lineupFor(j,id);if(l){const bd=lineupBreakdown(l);if(bd){sheet(`<div class="grab"></div>${lineupView(bd,"Alineación de "+(p?p.n:"compañero"))}<div style="padding:0 16px"><button class="btn ghost" data-act="close" style="width:100%">Cerrar</button></div>`);return}}}
   toast("Todavía no se ve su 7: aparece al empezar el partido");
 }
-function standings(){
+function standings(hasta=99){
   const by=new Map(MEMBERS.map(m=>[m.id,{m,p:byId(m.player_id),total:0,last:null,lj:0}]));
-  LINEUPS.filter(l=>l.confirmed&&l.jornada>=START_JORNADA).forEach(l=>{
+  LINEUPS.filter(l=>l.confirmed&&l.jornada>=START_JORNADA&&l.jornada<=hasta).forEach(l=>{
     const pts=lineupPoints(l),r=by.get(l.member_id); if(pts==null||!r)return;
     r.total+=pts; if(l.jornada>r.lj){r.lj=l.jornada;r.last=pts}
   });
   return [...by.values()].filter(r=>r.p).sort((a,b)=>b.total-a.total||a.p.n.localeCompare(b.p.n));
 }
 function viewManagers(){
-  const r=standings(), any=r.some(x=>x.lj);
+  const r=standings(), any=r.some(x=>x.lj), uj=Math.max(0,...r.map(x=>x.lj)), antes=standings(uj-1), hubo=antes.some(x=>x.lj);
+  const puesto=(l,x)=>l.filter(y=>y.total>x.total).length+1;            // los empatados comparten puesto
+  const mueve=x=>{if(!hubo)return "";const a=antes.find(y=>y.m.id===x.m.id), d=puesto(antes,a)-puesto(r,x);return d?`<span class="delta ${d>0?"up":"dn"}" aria-label="${d>0?"Sube":"Baja"} ${Math.abs(d)}">${d>0?"▲":"▼"}${Math.abs(d)}</span>`:""};
+  const mejor=Math.max(...r.filter(x=>x.lj===uj).map(x=>x.last)), gana=any&&votesClosed(uj)?r.filter(x=>x.lj===uj&&x.last===mejor):[];
   const head=`<section class="glass"><div class="sec"><h2>Clasificación</h2><span class="eyebrow">Toca para ver su 7</span></div>`;
   const pod=any&&r.length>=3?`<div class="podio">${[1,0,2].map(i=>`<button class="p${i+1}" data-mgr="${r[i].m.id}"><div class="av">${faceOf(r[i].p,r[i].p.num)}</div><b>${r[i].p.n}</b><i>${r[i].total}</i></button>`).join("")}</div>`:"";
   const rows=r.map((x,i)=>`<button class="row ${x.m.id===(ME&&ME.id)?"me":""}" data-mgr="${x.m.id}"><span class="rank ${any&&i<3?"top3":""}">${i+1}</span><div class="av">${faceOf(x.p,x.p.num)}</div>
-    <div class="grow"><b>${x.p.n}</b><span class="sub">${x.lj?"Última jornada "+fmt(x.last):"Sin jornadas todavía"}</span></div><div class="pts">${x.total}</div></button>`).join("");
+    <div class="grow"><b>${x.p.n} ${mueve(x)}</b><span class="sub">${x.lj===uj&&any?`${fmt(x.last)} en la J${uj}${gana.includes(x)?' <span class="gana">Mejor de la jornada</span>':""}`:x.lj?"No jugó la J"+uj:"Sin jornadas todavía"}</span></div><div class="pts">${x.total}</div></button>`).join("");
   return head+(any?"":`<p class="sub" style="padding:0 16px">Los puntos empiezan a contar en la Jornada ${START_JORNADA}. Confirma tu 7 antes del partido.</p>`)+pod+`<div class="list" style="padding-top:8px">${rows}</div></section>`;
 }
 async function cloudStart(){
@@ -878,7 +962,9 @@ async function cloudStart(){
   }catch(err){console.warn(err);toast("Sin conexión con el servidor")}
   booting=false; render();
 }
-setInterval(()=>{const c=document.getElementById("cd");if(c)c.textContent=countdown()},30000);
+let cerrado=closed();
+setInterval(()=>{if(document.hidden)return;const c=document.getElementById("cd");if(c)rodar(c,countdown());if(!cerrado&&closed()){cerrado=true;render()}},1000);
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(document.getElementById("sobre"))cerrarSobre();else if(document.getElementById("layer").firstElementChild)sheet("")});
 compute(); reconcile(); render();
 if(CLOUD) cloudStart();
 </script>

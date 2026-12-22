@@ -95,3 +95,9 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 - Si un jugador sube su foto desde la app, sustituye a su recorte y sale en un medallón.
 - **Resolución:** la carta se descarga a 2160×3024 y el carrusel a 2160×2700. La nitidez de las caras depende de la foto original (las de la liga eran de 128×128).
 - J2 y J3 no aparecen en Jornadas, Ranking ni fichas; siguen calibrando el valor de mercado y sus cartas siguen en el álbum.
+
+## Movimiento, sobres y reglas desde la J10
+- **`src/efectos.js`**: transiciones, confeti, apertura del sobre de la jornada, reverso de las cartas y cierre de hojas con el dedo. Con "reducir movimiento" activado en el móvil, todo aparece sin animar.
+- **Baremo 2** (`REGLAS2_DESDE = 10` y `R2` en `template.html`): victoria +2, empate +1, triplete +3, sin encajar +5 (portero y defensas), y el castigo del capitán ausente no se dobla. El valor de mercado se mueve respecto a la media del equipo en el partido. Las jornadas anteriores no cambian.
+- **7 ideal**: el mejor 7 posible de cada jornada, sin mirar el presupuesto; aparece al cerrar la votación.
+- **App instalable** (`assets/app/`): icono, manifiesto y `sw.js`. La red va siempre primero; la copia guardada solo se usa sin cobertura.

@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import os
+import shutil
 
 def lee(ruta):
     return open(ruta, encoding="utf-8").read()
@@ -14,7 +15,7 @@ def fuente(nombre, ruta):        # tipografías incrustadas: la web y las imáge
     return f'@font-face{{font-family:"{nombre}";font-weight:1 1000;font-display:swap;src:url(data:font/woff2;base64,{b64}) format("woff2")}}'
 
 
-tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
+tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*EFECTOS*/", lee("src/efectos.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
 tpl = tpl.replace("/*FUENTES*/", fuente("Titulos", "assets/titulos.woff2") + fuente("Texto", "assets/texto.woff2"))
 
 
@@ -43,8 +44,13 @@ open("index.html", "w", encoding="utf-8").write(html.replace("/*RECORTES*/", rec
 os.makedirs("site", exist_ok=True)
 page = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-        '<meta name="theme-color" content="#0b8344">' + html.replace("/*RECORTES*/", recortes(True)) + "</html>")
+        '<meta name="theme-color" content="#0b8344"><meta name="mobile-web-app-capable" content="yes">'
+        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Truskulus">'
+        '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">'
+        '<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>' + html.replace("/*RECORTES*/", recortes(True)) + "</html>")
 open("site/index.html", "w", encoding="utf-8").write(page)
+for f in os.listdir("assets/app"):       # icono, instalación en el móvil y copia para cuando no hay cobertura
+    shutil.copy("assets/app/" + f, "site/" + f)
 # Versión sin servidor (solo para generar la publicación semanal desde la automatización; no se publica)
 os.makedirs("site-local", exist_ok=True)
 local = tpl.replace("/*DATA*/", data).replace("/*CONFIG*/", "null").replace("<!--SUPABASE_SCRIPT-->", "")
