@@ -1,229 +1,20 @@
 <title>Fantasy Truskulus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
 <!--SUPABASE_SCRIPT-->
 <style>
-/* Layout: columna móvil (iOS), fondo de campo difuminado, tarjetas Liquid Glass, tab bar flotante de 5 pestañas */
-:root{
-  --bg:#e9f1ec; --fg:#0e1a14; --muted:#5a6b62;
-  --accent:#12b76a; --accent-fg:#04210f; --warn:#e5484d; --gold:#e8a317; --up:#12a35f; --down:#e5484d;
-  --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.78);
-  --edge:rgba(255,255,255,.85); --edge-dim:rgba(14,26,20,.08);
-  --shadow:0 10px 30px rgba(20,60,40,.14);
-  --blob1:#7fe3ae; --blob2:#9bd0ff; --blob3:#ffe39a;
-  --pitch-a:#1f9d5c; --pitch-b:#178a50; --pitch-line:rgba(255,255,255,.55);
-  --display:"Bricolage Grotesque",-apple-system,"SF Pro Display","Helvetica Neue",sans-serif;
-  --body:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#07120d; --fg:#eef6f1; --muted:#8fa399;
-  --accent:#34d98b; --accent-fg:#03180d; --warn:#ff6b70; --gold:#f5bd45; --up:#34d98b; --down:#ff6b70;
-  --glass:rgba(255,255,255,.07); --glass-strong:rgba(255,255,255,.13);
-  --edge:rgba(255,255,255,.2); --edge-dim:rgba(255,255,255,.06);
-  --shadow:0 12px 34px rgba(0,0,0,.45);
-  --blob1:#0f6b44; --blob2:#12456e; --blob3:#5a4310;
-  --pitch-a:#14663d; --pitch-b:#115a36; --pitch-line:rgba(255,255,255,.4);
-  color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#07120d; --fg:#eef6f1; --muted:#8fa399;
-  --accent:#34d98b; --accent-fg:#03180d; --warn:#ff6b70; --gold:#f5bd45; --up:#34d98b; --down:#ff6b70;
-  --glass:rgba(255,255,255,.07); --glass-strong:rgba(255,255,255,.13);
-  --edge:rgba(255,255,255,.2); --edge-dim:rgba(255,255,255,.06);
-  --shadow:0 12px 34px rgba(0,0,0,.45);
-  --blob1:#0f6b44; --blob2:#12456e; --blob3:#5a4310;
-  --pitch-a:#14663d; --pitch-b:#115a36; --pitch-line:rgba(255,255,255,.4);
-  color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4;
-  padding-block:0 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  min-height:100%;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(60% 40% at 15% 8%,var(--blob1),transparent 70%),
-             radial-gradient(55% 40% at 90% 30%,var(--blob2),transparent 70%),
-             radial-gradient(60% 45% at 30% 95%,var(--blob3),transparent 70%)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
-button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.app{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:14px}
-.glass{background:var(--glass);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
-  border:1px solid var(--edge-dim);box-shadow:var(--shadow),inset 0 1px 0 var(--edge);border-radius:26px}
-.num{font-family:var(--display);font-variant-numeric:tabular-nums}
-.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.sub{font-size:12px;color:var(--muted)}
-h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
-h1{font-size:25px;font-weight:800;letter-spacing:-.02em}
-h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
-h3{font-size:16px;font-weight:700}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 12px;padding:6px 4px 0}
-.badge{font-size:11px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--glass);border:1px solid var(--edge-dim);color:var(--muted);white-space:nowrap}
-.card{padding:18px;display:grid;gap:14px}
-.sec{padding:16px 16px 6px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-
-/* escudos y fotos */
-.crest{--s:44px;width:var(--s);height:var(--s);flex:none;display:grid;place-items:center;border-radius:28%;overflow:hidden;
-  font-family:var(--display);font-weight:800;font-size:calc(var(--s)*.36);color:#fff;letter-spacing:-.02em}
-.crest img{width:100%;height:100%;object-fit:contain;display:block}
-.crest.fb{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
-.av{--s:40px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:calc(var(--s)*.36);
-  background:var(--glass-strong);border:1px solid var(--edge-dim);flex:none;overflow:hidden;position:relative}
-.av img{width:100%;height:100%;object-fit:cover;display:block}
-.posdot{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:99px;color:#fff}
-.p-POR{background:#e0912b}.p-DEF,.p-LAT{background:#3b82f6}.p-MED{background:#16a765}.p-DEL{background:#e5484d}
-
-/* hero partido */
-.hero{padding:20px 18px 16px;display:grid;gap:16px;position:relative;overflow:hidden}
-.hero .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.hero .t{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
-.hero .t b{font-family:var(--display);font-size:15px;line-height:1.15;overflow-wrap:anywhere}
-.hero .mid{display:flex;flex-direction:column;align-items:center;gap:2px}
-.hero .mid .num{font-size:26px;font-weight:800;line-height:1}
-.hero .score{font-size:34px}
-.cd{font-size:30px;font-weight:800;letter-spacing:-.02em}
-.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.pill{font-size:12px;padding:6px 11px;border-radius:99px;background:var(--glass-strong);border:1px solid var(--edge-dim)}
-.pill.ok{background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:700}
-.dots{display:inline-flex;gap:4px;vertical-align:middle}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
-.dot.w{background:var(--up)}.dot.l{background:var(--down)}.dot.d{background:var(--gold)}
-.rivalrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding-top:12px;border-top:1px solid var(--edge-dim)}
-
-/* presupuesto */
-.meter{height:10px;border-radius:99px;background:var(--glass-strong);overflow:hidden;border:1px solid var(--edge-dim)}
-.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .3s}
-.meter.over i{background:var(--warn)}
-
-/* campo */
-.pitch{position:relative;padding:18px 10px 16px;border-radius:26px;overflow:hidden;
-  background:repeating-linear-gradient(0deg,var(--pitch-a) 0 44px,var(--pitch-b) 44px 88px);
-  box-shadow:var(--shadow),inset 0 1px 0 var(--edge);border:1px solid var(--edge-dim)}
-.pitch::before{content:"";position:absolute;inset:10px;border:1.5px solid var(--pitch-line);border-radius:14px;pointer-events:none}
-.pitch::after{content:"";position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border:1.5px solid var(--pitch-line);border-radius:50%;pointer-events:none}
-.line{position:relative;z-index:1;display:flex;justify-content:space-around;margin:0 0 18px}
-.line:last-child{margin-bottom:0}
-.slot{width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
-.shirt{--s:54px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;
-  background:rgba(255,255,255,.18);border:1.5px dashed rgba(255,255,255,.7);color:#fff;overflow:hidden;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s}
-.shirt img{width:100%;height:100%;object-fit:cover}
-.slot.filled .shirt{background:#fff;color:#0b3b22;border:2.5px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.25)}
-.slot:active .shirt{transform:scale(.94)}
-.slot .nm{font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);text-align:center;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot .ln{font-size:10px;color:rgba(255,255,255,.8);letter-spacing:.06em;font-weight:600}
-.slot .pp{font-family:var(--display);font-size:14px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);padding:1px 9px;border-radius:99px}
-.slot .pp.neg{color:#ffb3b6}
-.cap{position:absolute;top:-4px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#2a1d00;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;z-index:2}
-.slot[disabled]{cursor:default}
-
-/* botones y controles */
-.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;flex-wrap:wrap}
-.btn{padding:12px 20px;border-radius:99px;font-weight:700;background:var(--accent);color:var(--accent-fg);box-shadow:0 6px 16px rgba(18,183,106,.35);text-align:center}
-.btn[disabled]{opacity:.4;box-shadow:none;cursor:not-allowed}
-.btn.ghost{background:var(--glass-strong);color:var(--fg);box-shadow:none;border:1px solid var(--edge-dim)}
-.seg{display:flex;gap:6px;padding:4px;border-radius:99px;overflow-x:auto;scrollbar-width:none}
-.seg button{flex:1;min-height:36px;padding:7px 14px;border-radius:99px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap;text-align:center}
-.seg button[aria-pressed="true"]{background:var(--glass-strong);color:var(--accent);box-shadow:inset 0 1px 0 var(--edge)}
-.chipsel{display:flex;gap:8px;flex-wrap:wrap}
-.chipsel button{padding:7px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--edge-dim);font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
-.chipsel button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:transparent}
-
-/* listas */
-.list{display:flex;flex-direction:column}
-.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--edge-dim);width:100%}
-.row:first-child{border-top:0}
-.row .grow{flex:1;min-width:0}
-.row .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row.me{background:var(--glass-strong)}
-.row[disabled]{opacity:.4;cursor:not-allowed}
-.pts{font-family:var(--display);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;text-align:right;min-width:42px}
-.pts.neg,.neg{color:var(--warn)}
-.val{text-align:right;min-width:62px}
-.val b{font-family:var(--display);font-size:16px;display:block}
-.delta{font-size:11px;font-weight:700}
-.delta.up{color:var(--up)}.delta.dn{color:var(--down)}.delta.eq{color:var(--muted)}
-.spark{width:56px;height:24px;flex:none}
-.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
-.chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--glass-strong);border:1px solid var(--edge-dim)}
-.chip.neg{color:var(--warn)}
-.rank{width:26px;text-align:center;font-family:var(--display);font-weight:800;color:var(--muted)}
-.rank.top3{color:var(--gold)}
-.tablewrap{overflow-x:auto;padding:0 6px 10px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center;padding:6px 4px}
-td{padding:8px 4px;text-align:center;border-top:1px solid var(--edge-dim);font-variant-numeric:tabular-nums}
-th:nth-child(2),td:nth-child(2){text-align:left}
-tr.me td{background:var(--glass-strong);font-weight:700}
-td .tn{display:flex;align-items:center;gap:8px;min-width:130px}
-.rules{padding:6px 16px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:13px}
-.rules span:nth-child(even){text-align:right;font-weight:700;font-family:var(--display)}
-.rules span{padding:6px 0;border-top:1px solid var(--edge-dim)}
-.note{font-size:12px;color:var(--muted);padding:0 6px}
-.empty{padding:22px 18px;text-align:center;display:grid;gap:6px;justify-items:center}
-.movers{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
-.mv{display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--edge-dim);min-width:0;width:100%}
-.mv .grow{min-width:0;flex:1}
-.mv b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.matchrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid var(--edge-dim);font-size:13px}
-.matchrow:first-child{border-top:0}
-.matchrow .tm{display:flex;align-items:center;gap:8px;min-width:0}
-.matchrow .tm.r{justify-content:flex-end;text-align:right}
-.matchrow .tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.matchrow .mid{text-align:center;font-family:var(--display);font-weight:800;min-width:64px;font-size:15px}
-.matchrow .mid small{display:block;font-family:var(--body);font-weight:500;color:var(--muted);font-size:10px}
-
-/* tab bar y hojas */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;
-  padding:0 max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));pointer-events:none}
-.tabs nav{pointer-events:auto;display:flex;gap:2px;padding:6px;width:100%;max-width:460px;border-radius:99px}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:99px;font-size:10.5px;font-weight:600;color:var(--muted);transition:background .2s,color .2s;text-align:center}
-.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab[aria-selected="true"]{background:var(--glass-strong);color:var(--accent);box-shadow:inset 0 1px 0 var(--edge)}
-.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
-.sheet{width:100%;max-width:480px;max-height:86%;overflow:auto;border-radius:28px 28px 0 0;background:var(--bg);
-  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:up .25s cubic-bezier(.2,.9,.3,1);border-bottom:0}
-.sheet .grab{width:38px;height:5px;border-radius:9px;margin:8px auto 4px;background:var(--muted);opacity:.4}
-.profile{display:grid;gap:14px;padding:14px 16px 8px;justify-items:center;text-align:center}
-.bigav{--s:96px}
-.avbtn{position:relative;cursor:pointer;display:inline-block}
-.avbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.avbtn .cam{position:absolute;right:-2px;bottom:-2px;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:11px;font-weight:800;border:2px solid var(--bg)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
-.stat{padding:10px 4px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--edge-dim)}
-.stat b{display:block;font-family:var(--display);font-size:18px}
-.bigspark{width:100%;height:80px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;padding:10px 16px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:13px;font-weight:600;box-shadow:var(--shadow);max-width:calc(100% - 32px);text-align:center}
-.field{width:100%;padding:14px;border-radius:16px;border:1px solid var(--edge-dim);background:var(--glass-strong);color:var(--fg);font:inherit;font-size:22px;letter-spacing:.5em;text-align:center}
-.sel{width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--edge-dim);background:var(--glass-strong);color:var(--fg);font:inherit;font-size:15px}
-.sel option{color:#111}
-.votelabel{display:grid;gap:6px}
-.evrow{flex-wrap:wrap}
-.evsteps{display:flex;gap:8px;width:100%;justify-content:space-between}
-.step2{display:grid;gap:4px;justify-items:center}
-.stepper{display:flex;align-items:center;gap:4px;background:var(--glass-strong);border:1px solid var(--edge-dim);border-radius:99px;padding:2px}
-.stepper button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:700;text-align:center;background:var(--glass)}
-.stepper button[disabled]{opacity:.3;cursor:not-allowed}
-.stepper b{min-width:22px;text-align:center;font-family:var(--display);font-variant-numeric:tabular-nums}
-.cards{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.cardbtn{flex:none;scroll-snap-align:start;padding:0;line-height:0}
-.cardbtn img,.cardbtn .ph{width:152px;aspect-ratio:600/880;border-radius:14px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
-.cardbtn .ph{background:var(--glass-strong);display:block}
-.cardback{flex:none;width:152px;aspect-ratio:600/880;border-radius:14px;display:grid;place-items:center;border:2px solid var(--gold);
-  background:linear-gradient(160deg,#1f1a0f,#0a0805);box-shadow:0 8px 14px rgba(0,0,0,.35),inset 0 0 30px rgba(241,210,122,.15)}
-.cardback b{font-family:var(--display);font-size:64px;color:var(--gold)}
-.bigcard{width:min(300px,78vw);aspect-ratio:600/880;filter:drop-shadow(0 14px 26px rgba(0,0,0,.5))}
-@keyframes fade{from{opacity:0}}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/*FUENTES*/
+/*ESTILOS*/
 </style>
 
 <div class="app" id="app"></div>
-<div class="tabs"><nav class="glass" id="tabs" role="tablist"></nav></div>
+<div class="tabs"><nav id="tabs" aria-label="Secciones" role="tablist"></nav></div>
 <div id="layer"></div>
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
 /* ── Datos de Liga Elite Fútbol (los genera scrape.py) ── */
 const DATA = /*DATA*/;
+const RECORTES = /*RECORTES*/;       // retratos sin fondo y con el mismo encuadre: {id:{u:imagen, t:inicio de la cabeza, h:alto de la cabeza}}
 const TEAM = DATA.equipo, TEAM_ID = DATA.equipoId;
 
 /* ── Reglas del juego ── */
@@ -325,7 +116,7 @@ function voteBonus(j){                         // Map jugador → {bonus, lugar}
 }
 const PLAYED = DATA.partidos.filter(m=>m.estado===5).sort((a,b)=>a.jornada-b.jornada);
 const UPCOMING = DATA.partidos.filter(m=>m.estado!==5&&!m.descansa).sort((a,b)=>a.fecha.localeCompare(b.fecha));
-const nm = UPCOMING[0];
+const nm = UPCOMING[0]||PLAYED[PLAYED.length-1];   // al acabar la liga, se queda en el último partido
 const NEXT = {m:nm, jornada:nm.jornada, local:nm.esLocal, rival:nm.esLocal?nm.visitante:nm.local, rivalId:nm.esLocal?nm.visitanteId:nm.localId,
   when:new Date(madrid(nm.fecha.slice(0,10),nm.hora||"17:00:00")), horaOk:!!nm.hora};
 const closed = ()=>Date.now()>=NEXT.when.getTime();
@@ -393,7 +184,7 @@ function compute(){
     p.fant=sum(count.map(x=>x.pts));            // puntos del fantasy (desde la J4)
     const pre=p.log.filter(x=>x.m.jornada<START_JORNADA);
     const pre2=pre.filter(x=>!x.lesion);
-    p.pre=sum(pre.map(x=>x.pts)); p.avg=pre2.length?sum(pre2.map(x=>x.pts))/pre2.length:0;
+    p.pre=sum(pre.map(x=>x.pts)); const med=count.filter(x=>!x.lesion), base=med.length?med:pre2; p.avg=base.length?sum(base.map(x=>x.pts))/base.length:0;   // media por partido desde la J4
     p.pj=p.log.filter(x=>!x.ausente&&!x.lesion).length;
     p.hot=p.log.slice(-2).filter(x=>x.pts>=6).length===2;
   });
@@ -404,7 +195,9 @@ function computeBudget(){
   BUDGET=Math.round(sum(v)/v.length*7*BUDGET_FACTOR*2)/2;
 }
 const byId=id=>P.find(p=>p.id===id);
-const faceOf=(p,fb)=>{const u=S.photos[p.id]||(DATA.fotos&&DATA.fotos[p.id]);return u?`<img src="${u}" alt="${p.n}">`:fb};
+const faceOf=(p,fb)=>{
+  const r=recorteDe(p); if(r){const k=84/r.h;return `<img class="rec" src="${r.u}" alt="" style="width:${(560*k).toFixed(1)}%;left:${(50-280*k).toFixed(1)}%;top:${(10-r.t*k).toFixed(1)}%">`}
+  const u=S.photos[p.id]||(DATA.fotos&&DATA.fotos[p.id]);return u?`<img src="${u}" alt="">`:fb};
 
 /* ── Alineación ── */
 const planFor=fm=>FORMS[fm].map(base0);
@@ -465,44 +258,45 @@ const deltaHtml=d=>`<span class="delta ${d>0.05?"up":d<-0.05?"dn":"eq"}">${d>0.0
 const posPill=p=>`<span class="posdot p-${p}">${p}</span>`;
 const standOf=id=>DATA.clasificacion.find(t=>t.id===id);
 const formDots=r=>`<span class="dots" aria-label="Racha">${[...(r||[])].reverse().map(x=>`<i class="dot ${x===1?"w":x===2?"d":"l"}"></i>`).join("")}</span>`;
+const LINEAS='<svg class="lineas" viewBox="0 0 560 330" aria-hidden="true"><path d="M-400 328H960"/><circle cx="280" cy="328" r="150"/><circle cx="280" cy="328" r="4" fill="currentColor"/></svg>';
 function head(){
-  const up=dfmt(DATA.actualizado,{day:"numeric",month:"short"});
-  return `<div class="top"><div><div class="eyebrow">Liga Elite Fútbol · F7 · ${DATA.grupo}</div><h1>Fantasy ${TEAM}</h1></div><span class="badge">Datos del ${up}</span></div>`;
+  const t={home:"Fantasy Truskulus",lineup:"Mi 7",market:"Mercado",rank:"Ranking",liga:"La liga"}[tab], n=avisos().length, yo=myPlayerId()&&byId(myPlayerId());
+  const s={home:"Datos del "+dfmt(DATA.actualizado,{day:"numeric",month:"long"}),lineup:"Jornada "+NEXT.jornada+" contra "+NEXT.rival,market:"Valores tras la J"+(PLAYED.length?PLAYED[PLAYED.length-1].jornada:"-"),rank:"Temporada 2026/27",liga:"Grupo "+DATA.grupo[0]+DATA.grupo.slice(1).toLowerCase()}[tab];
+  return `<header class="campo ${tab==="home"?"alto":""}">${LINEAS}<div class="top">${crest(TEAM_ID,TEAM,50)}<div class="grow"><h1>${t}</h1><div class="sub">${s}</div></div>
+    <button class="redondo" data-act="avisos" aria-label="Avisos${n?": "+n+" pendientes":""}">${IC.campana}${n?`<span class="globo">${n}</span>`:""}</button>
+    ${yo?`<button data-player="${yo.id}" aria-label="Mi ficha"><div class="av" style="--s:46px">${faceOf(yo,yo.num)}</div></button>`:""}</div>${tab==="home"?heroPartido():""}</header>`;
+}
+function heroPartido(){
+  const L=NEXT.local?[TEAM_ID,TEAM]:[NEXT.rivalId,NEXT.rival], R=NEXT.local?[NEXT.rivalId,NEXT.rival]:[TEAM_ID,TEAM];
+  const hora=NEXT.horaOk?NEXT.when.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"}):"hora por confirmar";
+  return `<div class="partido"><div class="vs"><div class="t">${crest(L[0],L[1],72)}<b>${L[1]}</b></div>
+    <div><span class="num cd" id="cd">${countdown()}</span><span style="font-size:14px;font-weight:600">para cerrar tu 7</span></div>
+    <div class="t">${crest(R[0],R[1],72)}<b>${R[1]}</b></div></div>
+    <div class="meta">Jornada ${NEXT.jornada}, ${dfmt(NEXT.m.fecha,{weekday:"long",day:"numeric",month:"long"}).replace(", "," ")}, ${hora}${NEXT.m.campo?" en "+NEXT.m.campo:""}</div></div>`;
 }
 
 /* ── Vistas ── */
 function viewHome(){
-  const rv=standOf(NEXT.rivalId), me=standOf(TEAM_ID);
-  const L=NEXT.local?[TEAM_ID,TEAM]:[NEXT.rivalId,NEXT.rival], R=NEXT.local?[NEXT.rivalId,NEXT.rival]:[TEAM_ID,TEAM];
-  const ds=dfmt(NEXT.m.fecha,{weekday:"long",day:"numeric",month:"long"});
+  const rv=standOf(NEXT.rivalId), me=standOf(TEAM_ID), av=avisos();
   const movers=[...P].filter(p=>p.log.length).sort((a,b)=>b.lastDelta-a.lastDelta);
   const ups=movers.slice(0,3), dns=movers.slice(-3).reverse();
-  const mv=p=>`<button class="mv" data-player="${p.id}"><div class="av" style="--s:34px">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b>${deltaHtml(p.lastDelta)}</div></button>`;
+  const mv=p=>`<button class="mv" data-player="${p.id}"><div class="av" style="--s:42px">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b>${deltaHtml(p.lastDelta)}</div></button>`;
   const pct=Math.min(100,spent()/BUDGET*100);
-  const lj=PLAYED.length?PLAYED[PLAYED.length-1].jornada:null;
-  const pending=false;
   const lastJ=PLAYED.length?PLAYED[PLAYED.length-1].jornada:null;
   const misPuntos=(()=>{if(!lastJ||lastJ<START_JORNADA)return "";const l=lineupFor(lastJ);const bd=l&&lineupBreakdown(l);
-    return bd?`<button class="glass card" style="text-align:left" data-gotolineup="${lastJ}"><div class="eyebrow">Tus puntos · J${lastJ}</div><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="num" style="font-size:34px">${fmt(bd.total)}</b><span class="sub">Ver de dónde vienen</span></div></button>`:""})();
-  return voteBanner()+misPuntos+(lastJ?cardsSection(lastJ):"")+(pending?`<button class="glass card" style="text-align:left" data-gotovote="${lj}"><div class="eyebrow">Votación abierta</div><b class="num" style="font-size:18px">Vota a los 3 mejores de la J${lj}</b><span class="sub">Cierra el ${fmtClose(lj)}</span></button>`:"")+`<section class="glass hero">
-    <div class="eyebrow" style="text-align:center">Jornada ${NEXT.jornada} · ${S.locked?"Tu 7 está confirmado":"Próximo partido"}</div>
-    <div class="vs"><div class="t">${crest(L[0],L[1],58)}<b>${L[1]}</b></div>
-      <div class="mid"><span class="num" style="color:var(--muted)">VS</span></div>
-      <div class="t">${crest(R[0],R[1],58)}<b>${R[1]}</b></div></div>
-    <div class="meta"><span class="pill">${ds}${NEXT.horaOk?", "+NEXT.when.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"}):" · hora por confirmar"}</span>${NEXT.m.campo?`<span class="pill">${NEXT.m.campo}</span>`:""}</div>
-    <div style="text-align:center"><div class="eyebrow">El 7 se cierra en</div><div class="num cd" id="cd">${countdown()}</div></div>
-    ${rv?`<div class="rivalrow"><span>Rival: <b>${rv.pos}º</b> · ${rv.pts} pts · ${rv.gf}-${rv.gc} goles</span>${formDots(rv.racha)}</div>`:""}
-  </section>
+    return bd?`<button class="glass card" style="text-align:left" data-gotolineup="${lastJ}"><div class="fila"><div><h3>Tus puntos de la J${lastJ}</h3><span class="sub">Toca para ver de dónde vienen</span></div><b class="num" style="font-size:58px;line-height:.9">${fmt(bd.total)}</b></div></button>`:""})();
+  return `<div class="avisos sube">${av.map(avisoHtml).join("")||`<div class="glass limpio">${IC.ok}Todo al día: no tienes nada pendiente.</div>`}</div>`+misPuntos+(lastJ?cardsSection(lastJ):"")+`
   <section class="glass card">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Mi 7 para la J${NEXT.jornada}</h3><span class="sub">${filled()}/7 · capitán ${S.cap?byId(S.cap).n:"sin elegir"}</span></div>
     <div><div class="meter ${spent()>BUDGET?"over":""}"><i style="width:${pct}%"></i></div>
     <div style="display:flex;justify-content:space-between;margin-top:6px" class="sub"><span>Presupuesto usado ${money(spent())}</span><span>Máximo ${money(BUDGET)}</span></div></div>
     <button class="btn ${S.locked?"ghost":""}" data-tab="lineup">${S.locked?"Ver o editar mi 7":filled()?"Seguir con mi 7":"Montar mi 7"}</button>
   </section>
-  <section class="glass"><div class="sec"><h2>Mercado</h2><span class="eyebrow">Tras la J${PLAYED.length?PLAYED[PLAYED.length-1].jornada:"-"}</span></div>
-    <div class="movers"><div style="display:grid;gap:8px"><span class="eyebrow" style="color:var(--up)">Suben</span>${ups.map(mv).join("")}</div>
-    <div style="display:grid;gap:8px"><span class="eyebrow" style="color:var(--down)">Bajan</span>${dns.map(mv).join("")}</div></div></section>
-  ${me?`<section class="glass card"><div class="eyebrow">Truskulus FC en la liga</div><div style="display:flex;align-items:center;gap:12px">${crest(TEAM_ID,TEAM,40)}<div style="flex:1"><b class="num" style="font-size:20px">${me.pos}º de ${DATA.clasificacion.length}</b><div class="sub">${me.pts} pts · ${me.g}G ${me.e}E ${me.p}P · ${me.gf}-${me.gc}</div></div>${formDots(me.racha)}</div></section>`:""}`;
+  <section class="glass"><div class="sec"><h2>Mercado</h2><button class="eyebrow" data-tab="market" style="min-height:32px">Ver todos</button></div>
+    <div class="movers"><div><span class="eyebrow" style="color:var(--up)">Suben</span>${ups.map(mv).join("")}</div>
+    <div><span class="eyebrow" style="color:var(--down)">Bajan</span>${dns.map(mv).join("")}</div></div></section>
+  ${me?`<section class="glass card"><div class="fila"><h3>En la liga</h3><button class="eyebrow" data-tab="liga" style="min-height:32px">Ver clasificación</button></div>
+    ${[me,rv].filter(Boolean).map(t=>`<div style="display:flex;align-items:center;gap:12px">${crest(t.id,t.nombre,44)}<div style="flex:1;min-width:0"><b>${t.pos}.º ${t.nombre}</b><div class="sub">${t.pts} puntos, ${t.gf}-${t.gc} en goles</div></div>${formDots(t.racha)}</div>`).join("")}</section>`:""}`;
 }
 function slotHtml(i,pos){
   const p=S.slots[i]?byId(S.slots[i]):null, dis=S.locked||closed();
@@ -515,7 +309,7 @@ function viewLineup(){
   const dis=S.locked||closed(), over=spent()>BUDGET, proj=sum(S.slots.filter(Boolean).map(id=>byId(id).avg*(id===S.cap?2:1)));
   const pct=Math.min(100,spent()/BUDGET*100);
   return `<div class="glass seg" role="group" aria-label="Formación">${Object.keys(FORMS).map(f=>`<button data-form="${f}" aria-pressed="${f===S.form}" ${dis?"disabled":""}>${f}</button>`).join("")}</div>
-  <section class="pitch" aria-label="Alineación">
+  <section class="pitch" aria-label="Alineación"><span class="area"></span>
     ${["DEL","MED","DEF","POR"].map(pos=>`<div class="line">${idx[pos].map(i=>slotHtml(i,pos)).join("")}</div>`).join("")}
   </section>
   <section class="glass card">
@@ -525,7 +319,7 @@ function viewLineup(){
     ${over?'<div class="sub neg" style="margin-top:6px">Te pasas del presupuesto. Cambia a alguien por un jugador más barato.</div>':""}</div>
     ${filled()?`<div><div class="eyebrow" style="margin-bottom:8px">Capitán (puntúa doble)</div><div class="chipsel">${S.slots.filter(Boolean).map(id=>{const p=byId(id);return `<button data-cap="${id}" aria-pressed="${S.cap===id}" ${dis?"disabled":""}>${p.n}</button>`}).join("")}</div></div>`:""}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div><div class="eyebrow">Proyección</div><div class="num" style="font-size:24px;font-weight:800">${filled()?proj.toFixed(1):"–"} <span class="sub" style="font-weight:500">pts por la media de J2-J3</span></div></div>
+      <div><div class="eyebrow">Proyección</div><div class="num" style="font-size:24px;font-weight:800">${filled()?proj.toFixed(1).replace(".",","):"–"} <span class="sub" style="font-weight:500">puntos según su media desde la J${START_JORNADA}</span></div></div>
       <div style="display:flex;gap:8px">${S.locked?`<button class="btn ghost" data-act="unlock" ${closed()?"disabled":""}>Editar</button>`:`<button class="btn ghost" data-act="clear" ${filled()?"":"disabled"}>Vaciar</button><button class="btn" data-act="lock" ${valid()&&!closed()?"":"disabled"}>Confirmar 7</button>`}</div>
     </div>
   </section>
@@ -540,7 +334,7 @@ function viewMarket(){
     <div class="chipsel" style="gap:6px">${[["value","Valor"],["form","Racha"],["pts","Puntos"]].map(([k,l])=>`<button data-ms="${k}" aria-pressed="${msort===k}" style="padding:5px 10px;font-size:12px">${l}</button>`).join("")}</div></div>
    <div class="list">${r.map(p=>`<button class="row" data-player="${p.id}">
      <div class="av">${faceOf(p,p.num)}</div>
-     <div class="grow"><b>${p.n} ${cardBadge(p)} ${p.hurt?'<span class="posdot" style="background:var(--warn)">LESIONADO</span>':""} ${p.hot?'<span class="posdot" style="background:var(--gold);color:#2a1d00">RACHA</span>':""}</b><span class="sub" style="white-space:nowrap">${posPills(p)} ${p.pj} PJ · ${p.j.goles} G</span></div>
+     <div class="grow"><b>${p.n} ${cardBadge(p)} ${p.hurt?'<span class="posdot" style="background:var(--warn)">LESIONADO</span>':""} ${p.hot?'<span class="posdot" style="background:var(--cta);color:var(--cta-fg)">RACHA</span>':""}</b><span class="sub" style="white-space:nowrap">${posPills(p)} ${p.j.goles} ${p.j.goles===1?"gol":"goles"}</span></div>
      ${spark(p.hist)}
      <div class="val"><b>${money(p.value)}</b>${deltaHtml(p.lastDelta)}</div></button>`).join("")}</div></section>
   <p class="note">El valor de cada jugador sube o baja tras cada partido según su rendimiento. Toca un jugador para ver su ficha, marcarlo como lesionado o cambiar su foto.</p>`;
@@ -577,23 +371,23 @@ function matchLog(m){
   const rows=P.map(p=>({p,...p.log.find(x=>x.m.matchId===m.matchId)})).sort((a,b)=>b.pts-a.pts);
   const counts=m.jornada>=START_JORNADA;
   return `<section class="glass card"><div class="eyebrow">Jornada ${m.jornada} · ${dfmt(m.fecha,{day:"numeric",month:"long"})}</div>
-    <div class="hero" style="padding:0"><div class="vs"><div class="t">${crest(m.localId,m.local,46)}<b>${m.local}</b></div><div class="mid"><span class="num score">${m.golesLocal}–${m.golesVisitante}</span></div><div class="t">${crest(m.visitanteId,m.visitante,46)}<b>${m.visitante}</b></div></div></div>
+    <div><div class="vs"><div class="t">${crest(m.localId,m.local,46)}<b>${m.local}</b></div><div class="mid"><span class="num score">${m.golesLocal}–${m.golesVisitante}</span></div><div class="t">${crest(m.visitanteId,m.visitante,46)}<b>${m.visitante}</b></div></div></div>
     <span class="pill" style="justify-self:center">${counts?"Cuenta para el fantasy":"Pretemporada: calibra el mercado, no suma puntos"}</span></section>
   ${myLineupSection(m.jornada)}
   ${cardsSection(m.jornada)}
   ${votePanel(m)}
-  ${eventsPanel(m)}
+  <div id="eventos">${eventsPanel(m)}</div>
   <section class="glass"><div class="sec"><h2>Rendimiento</h2><span class="eyebrow">Jornada ${m.jornada}</span></div>
    <div class="list">${rows.map(({p,ev,pts,ausente,delta})=>`<button class="row" data-player="${p.id}"><div class="av">${faceOf(p,p.num)}</div>
      <div class="grow"><b>${p.n}</b><div class="chips">${ev.map(e=>`<span class="chip ${/amarilla|Roja/.test(e)?"neg":""}">${e}</span>`).join("")}${ausente?'<span class="chip neg">No se presentó</span>':""}</div></div>
      <div class="val"><div class="pts ${pts<0?"neg":""}" style="${counts?"":"opacity:.55"}">${fmt(pts)}</div>${deltaHtml(delta)}</div></button>`).join("")}</div></section>`;
 }
 function viewRank(){
-  const vb=voteBanner();
-  const seg=vb+`<div class="glass seg" role="group" aria-label="Vista"><button data-rv="fant" aria-pressed="${rankView==="fant"}">Fantasy</button><button data-rv="jor" aria-pressed="${rankView==="jor"}">Jornadas</button><button data-rv="reg" aria-pressed="${rankView==="reg"}">Baremo</button></div>`;
+  const seg=(rankView==="jor"&&jsel===PLAYED[PLAYED.length-1].jornada?"":voteBanner())+`<div class="glass seg" role="group" aria-label="Vista"><button data-rv="fant" aria-pressed="${rankView==="fant"}">Fantasy</button><button data-rv="jor" aria-pressed="${rankView==="jor"}">Jornadas</button><button data-rv="cards" aria-pressed="${rankView==="cards"}">Álbum</button><button data-rv="reg" aria-pressed="${rankView==="reg"}">Baremo</button></div>`;
   if(rankView==="reg") return seg+`<section class="glass"><div class="sec"><h2>Baremo</h2><span class="eyebrow">Desde la J${START_JORNADA}</span></div><div class="rules">${RULES.map(([k,v])=>`<span>${k}</span><span>${v}</span>`).join("")}</div></section>
     <section class="glass card"><h3>Votación del MVP</h3><p class="sub" style="margin:0">Después de cada partido, quienes jugaron votan a los 3 mejores: 3, 2 y 1 puntos. No vale votarse. La votación cierra a los ${VOTE_DAYS} días del inicio del partido. El más votado es el MVP y suma +${MVP_BONUS[0]}, el segundo +${MVP_BONUS[1]} y el tercero +${MVP_BONUS[2]}. Si hay empate, los empatados suman lo mismo y se salta el puesto siguiente (dos primeros, luego tercero).</p></section>
     <section class="glass card"><h3>Valor de mercado</h3><p class="sub" style="margin:0">Todos empiezan en ${money(VALUE0)}. Tras cada partido se mueve ${"según los puntos: por encima de 3 sube 0,25 M€ por punto (máx. +2,5) y por debajo baja. Si no se presenta, baja 0,5 M€. Quien consigue carta en una jornada recibe una prima extra: +0,5 M€ el 1.º y +0,3 M€ el 2.º."}</p></section>`;
+  if(rankView==="cards") return seg+viewAlbum();
   if(rankView==="jor"){
     const segj=`<div class="glass seg" role="group" aria-label="Jornada">${PLAYED.map(x=>`<button data-j="${x.jornada}" aria-pressed="${x.jornada===jsel}">J${x.jornada}</button>`).join("")}</div>`;
     const m=PLAYED.find(x=>x.jornada===jsel); return seg+segj+(m?matchLog(m):"");
@@ -604,7 +398,7 @@ function viewRank(){
   return seg+cardsSection("T")+(cloudBoard||`<section class="glass empty"><div class="eyebrow">Clasificación del fantasy</div><h2>Todos a cero</h2>
     <p class="sub" style="margin:0;max-width:30ch">Los puntos empiezan a contar en la Jornada ${START_JORNADA}. Confirma tu 7 antes del partido para entrar en la tabla.</p></section>`)+`
   <section class="glass"><div class="sec"><h2>Los más caros</h2><span class="eyebrow">Valor de mercado</span></div>
-   <div class="list">${rich.map((p,i)=>`<button class="row" data-player="${p.id}"><span class="rank ${i<3?"top3":""}">${i+1}</span><div class="av">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b><span class="sub">#${p.num}</span></div><div class="val"><b>${money(p.value)}</b>${deltaHtml(p.lastDelta)}</div></button>`).join("")}</div></section>
+   <div class="list">${rich.map((p,i)=>`<button class="row" data-player="${p.id}"><span class="rank ${i<3?"top3":""}">${i+1}</span><div class="av">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b><span class="sub">Dorsal ${p.num}</span></div><div class="val"><b>${money(p.value)}</b>${deltaHtml(p.lastDelta)}</div></button>`).join("")}</div></section>
   <section class="glass"><div class="sec"><h2>Pretemporada</h2><span class="eyebrow">J2 y J3 · no suma</span></div>
    <div class="list">${pre.map((p,i)=>`<button class="row" data-player="${p.id}"><span class="rank ${i<3?"top3":""}">${i+1}</span><div class="av">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b><span class="sub">${p.log.map(x=>fmt(x.pts)).join("  ")}</span></div><div class="pts">${p.pre}</div></button>`).join("")}</div></section>`;
 }
@@ -631,10 +425,10 @@ function injuryBox(p){
 function profile(id){
   const p=byId(id), up=p.value-VALUE0;
   return `<div class="grab"></div><div class="profile">
-    ${canEdit(p)?`<label class="avbtn"><div class="av bigav">${faceOf(p,p.num)}</div><span class="cam">Cambiar foto</span><input type="file" accept="image/*" data-photo="${p.id}" aria-label="Foto de ${p.n}"></label>`:`<div class="av bigav">${faceOf(p,p.num)}</div>`}
-    <div><h2>${p.full}</h2><div class="sub">${p.n} · #${p.num}${p.hot?" · en racha":""}</div></div>
-    <div class="sub">Media ${ovrNow(p)} · ${p.cards.length?p.cards.length+(p.cards.length>1?" cartas conseguidas":" carta conseguida"):"todavía sin cartas"}</div>
-    ${p.cards.length?`<div class="cards" style="width:100%;padding:0 0 8px">${p.cards.map(c=>`<button class="cardbtn" data-card="${c.j}:${p.id}" aria-label="Carta ${c.ed.label} J${c.j}"><span class="ph"></span></button>`).join("")}</div>`:""}
+    ${(()=>{const r=recorteDe(p),f=`<div class="ficha">${r?`<img src="${r.u}" alt="">`:`<div class="av">${faceOf(p,p.num)}</div>`}<div class="txt"><div><div class="med">${ovrNow(p)}</div><span style="font-weight:700">Media</span></div><div><h2>${p.full}</h2><div style="font-size:15px;font-weight:600">${p.n}, dorsal ${p.num}${p.hot?", en racha":""}</div></div></div></div>`;
+      return canEdit(p)?`<label class="avbtn">${f}<span class="btn ghost" style="display:block;margin-top:10px">Cambiar foto</span><input type="file" accept="image/*" data-photo="${p.id}" aria-label="Foto de ${p.n}"></label>`:f})()}
+    <div style="width:100%;text-align:left"><h3>${p.cards.length?(p.cards.length>1?p.cards.length+" cartas esta temporada":"1 carta esta temporada"):"Todavía sin cartas"}</h3>
+    ${p.cards.length?`<div class="cards" style="padding:12px 14px 24px;margin:0 -14px">${[...hitosDe(p).reverse().map(h=>hueco(h.key,p.n,h.ed)),...[...p.cards].reverse().map(c=>hueco(c.j+":"+p.id,p.n,c.ed))].join("")}</div>`:'<div class="sub">Sale carta para el MVP y el destacado de cada jornada.</div>'}</div>
     <div class="chipsel" style="justify-content:center">${p.pos.map(x=>`<span class="posdot p-${x}" style="font-size:12px;padding:4px 10px">${POS[x]}</span>`).join("")}</div>
     ${injuryBox(p)}
     <div class="stats"><div class="stat"><b>${money(p.value)}</b><span class="sub">Valor</span></div><div class="stat"><b>${p.pj}</b><span class="sub">Partidos</span></div><div class="stat"><b>${p.j.goles}</b><span class="sub">Goles</span></div><div class="stat"><b>${p.j.asistencias}</b><span class="sub">Asist.</span></div></div>
@@ -643,7 +437,7 @@ function profile(id){
     ${CLOUD&&ME&&ME.player_id===p.id?'<button class="btn ghost" data-act="logout" style="width:100%">Cerrar sesión</button>':""}
     <button class="btn ghost" data-act="close" style="width:100%">Cerrar</button></div>`;
 }
-const cardBadge=p=>p.award?`<span class="posdot" style="background:${p.award.ed.frame[1]};color:#1a1200">${p.award.ed.label}</span>`:"";
+const cardBadge=p=>p.award?`<span class="posdot" style="background:${p.award.ed.franja};color:${p.award.ed.tinta}">${p.award.ed.label}</span>`:"";
 const posPills=p=>p.pos.map(x=>`<span class="posdot p-${x}">${POS_CORTO[x]}</span>`).join(" ");
 function pickSheet(i){
   const role=slotRole(i), used=new Set(S.slots.filter((x,j)=>x&&j!==i)), base=BUDGET-(spent()-(S.slots[i]?byId(S.slots[i]).value:0));
@@ -654,7 +448,7 @@ function pickSheet(i){
   return `<div class="grab"></div><div class="sec"><h2>Elige tu ${ROLE_NAME[role]}</h2><span class="sub">Te quedan ${money(Math.max(0,base))}${rest.length?" para "+(rest.length+1)+" huecos":""} · <button data-act="close" style="color:var(--accent);font-weight:700">Cerrar</button></span></div>
    ${improv?'<p class="sub" style="padding:0 16px 8px;margin:0">Arturo está lesionado: puede jugar de portero cualquier jugador de campo.</p>':""}
    <div class="list">${list.map(p=>{const no=why(p);return `<button class="row" data-pick="${p.id}" ${no?"disabled":""}>
-     <div class="av">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b><span class="sub" style="white-space:nowrap">${no?no:cardBadge(p)+" "+posPills(p)+" "+p.pj+" PJ · "+p.avg.toFixed(1)+" pts"}</span></div>
+     <div class="av">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b><span class="sub" style="white-space:nowrap">${no?no:cardBadge(p)+" "+posPills(p)+" "+p.pj+" PJ · "+p.avg.toFixed(1).replace(".",",")+" pts de media"}</span></div>
      ${spark(p.hist)}<div class="val"><b>${money(p.value)}</b>${deltaHtml(p.lastDelta)}</div></button>`}).join("")||'<p class="sub" style="padding:16px">Ningún jugador disponible puede jugar ahí.</p>'}
    ${S.slots[i]?'<button class="row" data-pick="0"><div class="grow"><b class="neg">Quitar jugador</b></div></button>':""}</div>`;
 }
@@ -671,34 +465,7 @@ const CARD_NUEVA_REGLA_DESDE = 6;   // antes de esta jornada se mantienen las ca
 const CARD_MIN = 6;                // puntos mínimos de la jornada para merecer carta
 const CARDS = new Map();
 // Ediciones: se eligen solas según la fecha del partido. Todas son diseños propios.
-const EDITIONS = {
-  if:       {label:"IF",        titulo:"Los mejores de la jornada", frame:["#fff1b0","#e0b04a","#a67a22","#f3d680"], dark:["#1f1a0f","#100d07","#070503"], text:"#f1d27a", ink:"#2a1d00", glow:"241,210,122", decor:"spark"},
-  halloween:{label:"HALLOWEEN", titulo:"Cartas de Halloween",       frame:["#ffe0b8","#ff8a1f","#a8430a","#ffb35c"], dark:["#1c1028","#0e0718","#050309"], text:"#ffb35c", ink:"#2b1100", glow:"255,138,31", decor:"spark"},
-  navidad:  {label:"NAVIDAD",   titulo:"Cartas de Navidad",         frame:["#ffffff","#e43d4c","#8e1626","#ffd6da"], dark:["#2b0c11","#170609","#080203"], text:"#ffd9dc", ink:"#3a0710", glow:"228,61,76", decor:"snow"},
-  blackfriday:{label:"BLACK FRIDAY", titulo:"Cartas Black Friday",  frame:["#fff7c2","#ffd400","#b38f00","#fff1a0"], dark:["#0d0d0d","#050505","#000000"], text:"#ffd400", ink:"#1a1400", glow:"255,212,0", decor:"spark"},
-  reyes:    {label:"REYES",     titulo:"Cartas de Reyes",           frame:["#f6e7ff","#a55bff","#5a1fa8","#e3c6ff"], dark:["#1b0b33","#0d0520","#050210"], text:"#e9d2ff", ink:"#220a45", glow:"165,91,255", decor:"spark"},
-  cierre:   {label:"FIN DE TEMPORADA", titulo:"Cartas de fin de temporada", frame:["#fff1b0","#2fd0a0","#0d6a52","#f3d680"], dark:["#06201a","#031410","#010806"], text:"#bff5e3", ink:"#032018", glow:"47,208,160", decor:"confetti"},
-  goleada:  {label:"GOLEADA",   titulo:"Cartas de goleada",         frame:["#ffe2d6","#ff5a36","#a3260a","#ffb9a1"], dark:["#2a0d08","#150504","#070201"], text:"#ffc2b0", ink:"#3a0d03", glow:"255,90,54", decor:"confetti"},
-  granduelo:{label:"GRAN DUELO",titulo:"Cartas del gran duelo",     frame:["#ffffff","#b8c4d6","#5b6b84","#e6edf7"], dark:["#10151f","#080b12","#030508"], text:"#dbe5f5", ink:"#0d1522", glow:"184,196,214", decor:"bolts"},
-  sanvalentin:{label:"SAN VALENTÍN", titulo:"Cartas de San Valentín", frame:["#ffe3ee","#ff5c93","#a3114b","#ffc2d9"], dark:["#2a0a1b","#16050f","#07020a"], text:"#ffc2d9", ink:"#3a0620", glow:"255,92,147", decor:"hearts"},
-  primavera:{label:"PRIMAVERA", titulo:"Cartas de Primavera",       frame:["#eaffe3","#6fd45c","#2b7d33","#c4f5b8"], dark:["#0b2012","#06130a","#020804"], text:"#c9f6bd", ink:"#07240c", glow:"111,212,92", decor:"petals"},
-  tots:     {label:"EQUIPO DE LA TEMPORADA", titulo:"Equipo de la temporada", frame:["#eaf4ff","#6ea8ff","#2b5bb3","#c7ddff"], dark:["#0b1832","#060d1e","#02050c"], text:"#b9d4ff", ink:"#07173a", glow:"110,168,255", decor:"spark"}
-};
-function editionFor(j){
-  if(j==="T") return EDITIONS.tots;
-  const md=matchOf(j).fecha.slice(5,10);
-  if(md>="10-24"&&md<="11-01") return EDITIONS.halloween;
-  if(md>="11-23"&&md<="11-30") return EDITIONS.blackfriday;
-  if(md>="12-01"&&md<="12-31") return EDITIONS.navidad;
-  if(md>="01-01"&&md<="01-07") return EDITIONS.reyes;
-  if(md>="02-10"&&md<="02-16") return EDITIONS.sanvalentin;
-  if(md>="03-20"&&md<="04-20") return EDITIONS.primavera;
-  if(md>="05-01"&&md<="06-30") return EDITIONS.cierre;
-  const m=matchOf(j), gf=m.esLocal?m.golesLocal:m.golesVisitante, rv=standOf(m.esLocal?m.visitanteId:m.localId);
-  if(gf!=null&&gf>=6) return EDITIONS.goleada;                    // partidos de 6 o más goles a favor
-  if(rv&&rv.pos<=3) return EDITIONS.granduelo;                    // rival entre los 3 primeros
-  return EDITIONS.if;
-}
+/*CARTAS*/
 function bestOfRoundAntiguo(j){                  // regla hasta la J5: los 2 mejores por votos y, después, por puntos
   if(!votesClosed(j)) return [];
   const tally=voteTally(j), votes=tally.length?new Map(tally.map(t=>[t.p.id,t.pts])):new Map();
@@ -734,120 +501,38 @@ function bestOfSeason(force){                    // los 7 con más puntos del fa
       return {p,vp:0,season:true,avg:p.fant/n,x:{pts:p.fant,goles:sum(l.map(x=>x.goles||0)),asist:sum(l.map(x=>x.asist||0))}}})
     .filter(r=>r.x.pts>0).sort((a,b)=>b.x.pts-a.x.pts||b.x.goles-a.x.goles).slice(0,7);
 }
-const ovrAt=(p,j)=>Math.min(99,OVR_BASE+(j==="T"?p.cards.length+2:p.cards.filter(c=>c.j<=j).length));   // la carta de una jornada ya incluye el punto que gana
-const ovrNow=p=>Math.min(99,OVR_BASE+p.cards.length);
-const mvpCount=p=>p.log.filter(l=>l.ev.includes("MVP")).length;
-const loadImg=src=>new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
-function shield(g,W,H,k){
-  const r=70-k*.3;
-  g.beginPath();g.moveTo(k+r,k);g.lineTo(W-k-r,k);g.quadraticCurveTo(W-k,k,W-k,k+r);
-  g.lineTo(W-k,H-170-k);g.quadraticCurveTo(W-k,H-110-k,W-k-70,H-70-k*.6);g.lineTo(W/2,H-k);
-  g.lineTo(k+70,H-70-k*.6);g.quadraticCurveTo(k,H-110-k,k,H-170-k);g.lineTo(k,k+r);g.quadraticCurveTo(k,k,k+r,k);g.closePath();
-}
-function decorate(g,ed,seed){                   // adorno de la edición (determinista por jugador)
-  let a=seed*9301+49297; const rnd=()=>{a=(a*9301+49297)%233280;return a/233280};
-  for(let i=0;i<46;i++){
-    const x=rnd()*600,y=rnd()*880,r=ed.decor==="snow"?2+rnd()*5:1.5+rnd()*3.5;
-    g.globalAlpha=.18+rnd()*.5;g.fillStyle=ed.decor==="snow"?"#fff":ed.text;
-    if(ed.decor==="snow"){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
-    else if(ed.decor==="hearts"){const q=r*2.2;g.beginPath();g.moveTo(x,y+q*.9);g.bezierCurveTo(x-q*1.5,y-q*.2,x-q*.6,y-q*1.2,x,y-q*.4);g.bezierCurveTo(x+q*.6,y-q*1.2,x+q*1.5,y-q*.2,x,y+q*.9);g.fill()}
-    else if(ed.decor==="confetti"){g.save();g.translate(x,y);g.rotate(rnd()*6.28);g.fillStyle=ed.frame[Math.floor(rnd()*4)];g.fillRect(-r*1.6,-r*.6,r*3.2,r*1.2);g.restore()}
-    else if(ed.decor==="bolts"){g.save();g.translate(x,y);g.rotate(rnd()*.8-.4);g.beginPath();g.moveTo(0,-r*3);g.lineTo(r*1.2,-r*.6);g.lineTo(-r*.3,-r*.2);g.lineTo(r*.6,r*3);g.lineTo(-r*1.1,r*.4);g.lineTo(r*.2,0);g.closePath();g.fill();g.restore()}
-    else if(ed.decor==="petals"){g.save();g.translate(x,y);g.rotate(rnd()*6.28);g.beginPath();g.ellipse(0,0,r*2.4,r*1.1,0,0,Math.PI*2);g.fill();g.restore()}
-    else{g.beginPath();g.moveTo(x,y-r*2.2);g.lineTo(x+r*.6,y-r*.6);g.lineTo(x+r*2.2,y);g.lineTo(x+r*.6,y+r*.6);g.lineTo(x,y+r*2.2);g.lineTo(x-r*.6,y+r*.6);g.lineTo(x-r*2.2,y);g.lineTo(x-r*.6,y-r*.6);g.closePath();g.fill()}
-  }
-  g.globalAlpha=1;
-}
-async function cardImage(r,j){
-  const {p,x,vp}=r, ed=editionFor(j), photo=S.photos[p.id]||(DATA.fotos&&DATA.fotos[p.id]), ovr=ovrAt(p,j),
-    key=[j,p.id,x.pts,vp,photo?photo.length:0,p.value,ed.label,ovr,"v3"].join("|");
-  if(CARDS.has(key)) return CARDS.get(key);
-  try{await Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'),document.fonts.load('600 30px "Bricolage Grotesque"')])}catch(e){}
-  const [ph,cr]=await Promise.all([loadImg(photo),loadImg(DATA.escudos&&DATA.escudos[TEAM_ID])]);
-  const W=600,H=880,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const F='"Bricolage Grotesque",-apple-system,"Helvetica Neue",Arial,sans-serif', TX=ed.text, INK=ed.ink;
-  const lin=(x0,y0,x1,y1,stops)=>{const q=g.createLinearGradient(x0,y0,x1,y1);stops.forEach(([o,col])=>q.addColorStop(o,col));return q};
-  const metal=lin(0,0,W,H,[[0,ed.frame[0]],[.18,ed.frame[1]],[.38,ed.frame[3]],[.55,ed.frame[2]],[.78,ed.frame[1]],[1,ed.frame[0]]]);
-  const spaced=(t,x0,y0,sp)=>{try{g.letterSpacing=sp+"px"}catch(e){}g.fillText(t,x0,y0);try{g.letterSpacing="0px"}catch(e){}};
-  // 1) marco metálico con bisel
-  shield(g,W,H,0);g.fillStyle=metal;g.fill();
-  shield(g,W,H,9);g.fillStyle="rgba(0,0,0,.55)";g.fill();
-  shield(g,W,H,12);g.fillStyle=lin(0,0,W,H,[[0,ed.frame[3]],[.5,ed.frame[2]],[1,ed.frame[1]]]);g.fill();
-  shield(g,W,H,17);g.fillStyle=lin(0,0,0,H,[[0,ed.dark[0]],[.5,ed.dark[1]],[1,ed.dark[2]]]);g.fill();
-  // 2) fondo: reflejos, trama y adorno de la edición
-  g.save();shield(g,W,H,17);g.clip();
-  const spot=g.createRadialGradient(405,225,10,405,225,360);spot.addColorStop(0,`rgba(${ed.glow},.55)`);spot.addColorStop(.5,`rgba(${ed.glow},.12)`);spot.addColorStop(1,`rgba(${ed.glow},0)`);g.fillStyle=spot;g.fillRect(0,0,W,H);
-  g.globalAlpha=.05;g.strokeStyle="#fff";g.lineWidth=1.2;for(let k=-H;k<W;k+=16){g.beginPath();g.moveTo(k,H);g.lineTo(k+H,0);g.stroke()}g.globalAlpha=1;
-  if(cr){g.globalAlpha=.07;g.drawImage(cr,110,360,380,380);g.globalAlpha=1}
-  decorate(g,ed,p.id%997+7);
-  g.save();g.translate(W/2,H/2);g.rotate(-.38);                                  // bandas cromadas
-  g.fillStyle=lin(-W,0,W,0,[[0,"rgba(255,255,255,0)"],[.36,"rgba(255,255,255,0)"],[.44,"rgba(255,255,255,.22)"],[.48,"rgba(255,255,255,.04)"],[.55,"rgba(255,255,255,.18)"],[.62,"rgba(255,255,255,0)"],[1,"rgba(255,255,255,0)"]]);
-  g.fillRect(-W,-H,2*W,2*H);g.restore();
-  g.font='800 330px '+F;g.textAlign="center";g.fillStyle="rgba(255,255,255,.045)";g.fillText(String(p.num),W/2+10,790);g.textAlign="left";   // dorsal en marca de agua
-  let gs=p.id*7919+11;const gr=()=>{gs=(gs*9301+49297)%233280;return gs/233280};                        // grano
-  for(let n=0;n<4200;n++){g.fillStyle=gr()>.5?"rgba(255,255,255,.05)":"rgba(0,0,0,.07)";g.fillRect(gr()*W,gr()*H,1.4,1.4)}
-  const ray=lin(0,0,W,H*.8,[[0,"rgba(255,255,255,.16)"],[.35,"rgba(255,255,255,0)"],[.7,"rgba(255,255,255,.04)"],[1,"rgba(255,255,255,.09)"]]);g.fillStyle=ray;g.fillRect(0,0,W,H);
-  g.globalCompositeOperation="soft-light";g.fillStyle=lin(0,60,W,H-60,[[0,"rgba(255,80,120,.16)"],[.3,"rgba(255,220,80,.14)"],[.55,"rgba(80,255,190,.12)"],[.8,"rgba(80,160,255,.16)"],[1,"rgba(190,90,255,.14)"]]);g.fillRect(0,0,W,H);g.globalCompositeOperation="source-over";
-  const vig=g.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,H*.75);vig.addColorStop(0,"rgba(0,0,0,0)");vig.addColorStop(1,"rgba(0,0,0,.5)");g.fillStyle=vig;g.fillRect(0,0,W,H);
-  g.restore();
-  g.save();shield(g,W,H,30);g.lineWidth=1.6;g.strokeStyle=`rgba(${ed.glow},.55)`;g.stroke();g.restore();            // filete interior
-  // 3) valoración, posición y escudo
-  g.textBaseline="alphabetic";g.textAlign="left";
-  g.font='800 116px '+F;g.fillStyle="rgba(0,0,0,.55)";g.fillText(String(ovr),63,175);g.fillStyle=lin(0,90,0,185,[[0,ed.frame[0]],[1,ed.frame[1]]]);g.fillText(String(ovr),60,171);
-  g.font='700 38px '+F;g.fillStyle=TX;spaced(POS_CORTO[p.pos[0]],64,222,3);
-  g.fillStyle=metal;g.fillRect(62,240,92,4);
-  if(cr){g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=12;g.drawImage(cr,66,262,80,80);g.restore()}
-  g.fillStyle="rgba(0,0,0,.45)";g.strokeStyle=TX;g.lineWidth=2;g.beginPath();g.roundRect(60,348,100,38,19);g.fill();g.stroke();
-  const lista=entriesFor(j), idx=Math.max(0,lista.findIndex(e=>e.p.id===p.id));
-  g.fillStyle="#fff";g.font='800 22px '+F;g.textAlign="center";spaced(j==="T"?"TEMP.":"J"+j,110,374,1);
-  g.fillStyle=TX;g.font='700 17px '+F;g.globalAlpha=.9;spaced("Nº "+(idx+1)+"/"+Math.max(1,lista.length),110,408,1);g.globalAlpha=1;g.textAlign="left";
-  g.textAlign="right";g.fillStyle=TX;g.font='700 17px '+F;g.globalAlpha=.8;spaced("2026/27",548,70,2);g.globalAlpha=1;g.textAlign="left";
-  // 4) foto con doble aro
-  g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=26;g.shadowOffsetY=10;g.fillStyle="#1a150c";g.beginPath();g.arc(405,225,132,0,Math.PI*2);g.fill();g.restore();
-  g.save();g.beginPath();g.arc(405,225,132,0,Math.PI*2);g.clip();
-  g.fillStyle="#2a2417";g.fillRect(260,80,290,290);
-  if(ph){const s=Math.max(264/ph.width,264/ph.height);g.drawImage(ph,405-ph.width*s/2,225-ph.height*s/2,ph.width*s,ph.height*s)}
-  else{g.fillStyle=TX;g.font='800 120px '+F;g.textAlign="center";g.fillText(String(p.num),405,268);g.textAlign="left"}
-  const fade=g.createLinearGradient(0,270,0,357);fade.addColorStop(0,"rgba(0,0,0,0)");fade.addColorStop(1,"rgba(0,0,0,.35)");g.fillStyle=fade;g.fillRect(260,250,290,120);
-  g.restore();
-  g.lineWidth=9;g.strokeStyle=metal;g.beginPath();g.arc(405,225,136,0,Math.PI*2);g.stroke();
-  g.lineWidth=2;g.strokeStyle=`rgba(${ed.glow},.55)`;g.beginPath();g.arc(405,225,151,0,Math.PI*2);g.stroke();
-  // 5) placa del nombre
-  const px=62,py=420,pw=476,ph2=76,cut=20;
-  g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=14;g.shadowOffsetY=6;
-  g.beginPath();g.moveTo(px+cut,py);g.lineTo(px+pw-cut,py);g.lineTo(px+pw,py+cut);g.lineTo(px+pw,py+ph2-cut);g.lineTo(px+pw-cut,py+ph2);g.lineTo(px+cut,py+ph2);g.lineTo(px,py+ph2-cut);g.lineTo(px,py+cut);g.closePath();
-  g.fillStyle=lin(0,py,0,py+ph2,[[0,ed.frame[0]],[.45,ed.frame[1]],[1,ed.frame[2]]]);g.fill();g.restore();
-  g.fillStyle="rgba(255,255,255,.35)";g.fillRect(px+cut,py+3,pw-2*cut,2);
-  g.textAlign="center";let fs=58;g.font='800 '+fs+'px '+F;const nm=p.n.toUpperCase();while(g.measureText(nm).width>430&&fs>28){fs-=2;g.font='800 '+fs+'px '+F}
-  g.fillStyle="rgba(255,255,255,.4)";g.fillText(nm,W/2,py+ph2-17);g.fillStyle=INK;g.fillText(nm,W/2,py+ph2-18);
-  // 6) panel de estadísticas
-  g.fillStyle="rgba(0,0,0,.38)";g.strokeStyle=`rgba(${ed.glow},.4)`;g.lineWidth=1.5;g.beginPath();g.roundRect(62,520,476,248,18);g.fill();g.stroke();
-  g.strokeStyle=`rgba(${ed.glow},.28)`;g.beginPath();g.moveTo(221,540);g.lineTo(221,748);g.moveTo(379,540);g.lineTo(379,748);g.moveTo(80,644);g.lineTo(520,644);g.stroke();
-  const st=[[x.pts,"PUNTOS"],[x.goles,"GOLES"],[x.asist,"ASIST."],[p.pj,"PARTIDOS"],[mvpCount(p),"MVP"],[p.value.toFixed(1).replace(".",","),"VALOR"]];
-  st.forEach(([v,l],i)=>{const cx=142+(i%3)*158, cy=(i<3?594:718);
-    g.textAlign="center";g.fillStyle="#fff";g.font='800 56px '+F;g.fillText(String(v),cx,cy);g.fillStyle=TX;g.font='700 19px '+F;spaced(l,cx,cy+30,2)});
-  // 7) pie
-  g.textAlign="center";g.fillStyle=TX;g.globalAlpha=.9;
-  const foot=TEAM.toUpperCase()+" · "+ed.label;let ff=23;g.font='700 '+ff+'px '+F;while(g.measureText(foot).width>400&&ff>13){ff-=1;g.font='700 '+ff+'px '+F}
-  spaced(foot,W/2,806,1.5);g.globalAlpha=1;g.textAlign="left";
-  const url=c.toDataURL("image/png"); CARDS.set(key,{url,canvas:c}); return CARDS.get(key);
-}
-const entriesFor=j=>j==="T"?bestOfSeason():bestOfRound(j);
+const hueco=(key,n,ed)=>`<button class="cardbtn" data-card="${key}" aria-label="Carta ${ed.label} de ${n}"><span class="ph"></span></button>`;
 function cardsSection(j,title){
   const best=entriesFor(j);
   if(j!=="T"&&!votesClosed(j)) return `<section class="glass"><div class="sec"><h2>Cartas de la jornada</h2><span class="eyebrow">Jornada ${j}</span></div>
-    <div class="cards"><span class="cardback"><b>?</b></span><span class="cardback"><b>?</b></span></div>
-    <p class="sub" style="padding:0 16px 16px;margin:0">Se revelan solas cuando cierre la votación del MVP: ${fmtClose(j)}.</p></section>`;
+    <div class="cards dos"><span class="cardback">?</span><span class="cardback">?</span></div>
+    <p class="sub" style="padding:0 18px 18px;margin:0">Se revelan solas cuando cierre la votación del MVP: ${fmtClose(j)}.</p></section>`;
   if(!best.length) return "";
+  const hs=j==="T"?[]:hitosEn(j);
   return `<section class="glass"><div class="sec"><h2>${title||editionFor(j).titulo}</h2><span class="eyebrow">${j==="T"?"Temporada":"Jornada "+j}</span></div>
-    <div class="cards">${best.map(r=>`<button class="cardbtn" data-card="${j}:${r.p.id}" aria-label="Carta de ${r.p.n}"><span class="ph"></span></button>`).join("")}</div>
-    ${j==="T"||!isAdmin()?"":`<div style="padding:0 16px 16px"><button class="btn ghost" data-insta="${j}" style="width:100%">Publicación para Instagram</button></div>`}</section>`;
+    <div class="cards ${best.length===2?"dos":""}">${best.map(r=>hueco(j+":"+r.p.id,r.p.n,editionFor(j))).join("")}</div>
+    ${hs.length?`<div class="sec" style="padding-top:0"><h3>${hs.length>1?"Cartas especiales":"Carta especial"}</h3><span class="eyebrow">Por acumular cartas</span></div><div class="cards ${hs.length===2?"dos":""}">${hs.map(r=>hueco("H"+r.hito+":"+r.p.id,r.p.n,HITOS[r.hito])).join("")}</div>`:""}
+    ${j==="T"||!isAdmin()?"":`<div style="padding:0 18px 18px"><button class="btn ghost" data-insta="${j}" style="width:100%">Publicación para Instagram</button></div>`}</section>`;
 }
-async function hydrateCards(){
-  for(const el of document.querySelectorAll("[data-card]")){
-    const [js,pid]=el.dataset.card.split(":"), j=js==="T"?"T":+js, r=entriesFor(j).find(x=>x.p.id===+pid); if(!r) continue;
-    cardImage(r,j).then(c=>{if(el.isConnected)el.innerHTML=`<img src="${c.url}" alt="Carta de ${r.p.n}">`});
-  }
+/* Las cartas se dibujan de una en una y solo cuando van a verse */
+let cola=Promise.resolve();
+const ojo="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ojo.unobserve(e.target);pinta(e.target)}}),{rootMargin:"250px"}):null;
+function pinta(el){
+  cola=cola.then(async()=>{if(!el.isConnected)return;const q=cartaDe(el.dataset.card);if(!q)return;
+    const c=await cardImage(q.r,q.j,.5);if(el.isConnected)el.innerHTML=`<img src="${c.url}" alt="Carta de ${q.r.p.n}, media ${ovrAt(q.r.p,q.j)}">`;await new Promise(r=>setTimeout(r))}).catch(e=>console.warn(e));
+}
+function hydrateCards(){document.querySelectorAll("[data-card]").forEach(el=>{if(el.querySelector(".ph"))ojo?ojo.observe(el):pinta(el)})}
+function viewAlbum(){                              // todas las cartas de la temporada y las ediciones que vienen
+  const js=PLAYED.map(m=>m.jornada).filter(j=>bestOfRound(j).length).reverse();
+  const todas=js.flatMap(j=>[...bestOfRound(j).map(r=>[j+":"+r.p.id,r.p.n,editionFor(j)]),...hitosEn(j).map(r=>["H"+r.hito+":"+r.p.id,r.p.n,HITOS[r.hito]])]);
+  const top=[...P].filter(p=>p.cards.length).sort((a,b)=>b.cards.length-a.cards.length||b.value-a.value);
+  const prox=UPCOMING.map(m=>[m,editionFor(m.jornada)]);
+  return `<section class="glass"><div class="sec"><h2>Álbum 2026/27</h2><span class="eyebrow">${todas.length} cartas</span></div>
+    ${todas.length?`<div class="album">${todas.map(([k,n,e])=>hueco(k,n,e)).join("")}</div>`:'<p class="sub" style="padding:0 18px 18px;margin:0">Todavía no hay cartas. Salen cuando cierra la votación de cada jornada.</p>'}</section>
+  ${top.length?`<section class="glass"><div class="sec"><h2>Quién tiene más</h2><span class="eyebrow">Media</span></div><div class="list">${top.map((p,i)=>`<button class="row" data-player="${p.id}"><span class="rank ${i<3?"top3":""}">${i+1}</span><div class="av">${faceOf(p,p.num)}</div><div class="grow"><b>${p.n}</b><span class="sub">${p.cards.length===1?"1 carta":p.cards.length+" cartas"}${hitosDe(p).length?" y "+hitosDe(p).map(h=>h.ed.titulo).join(", "):""}</span></div><div class="pts">${ovrNow(p)}</div></button>`).join("")}</div></section>`:""}
+  <section class="glass"><div class="sec"><h2>Ediciones que vienen</h2></div>
+    ${prox.map(([m,e])=>`<div class="edrow"><i style="background:linear-gradient(${e.cielo.join(",")})"></i><div class="grow" style="flex:1;min-width:0"><b>${e.titulo.replace(/^Cartas? (de la |del |de )?/,"").replace(/^./,c=>c.toUpperCase())}</b><div class="sub">J${m.jornada} contra ${rivalDe(m)[1]}</div></div><span class="sub">${dfmt(m.fecha,{day:"numeric",month:"short"})}</span></div>`).join("")}
+    <p class="sub" style="padding:12px 18px 18px;margin:0;border-top:1px solid var(--line)">Puede cambiar por lo que pase en el campo: con 6 goles o más es Goleada y, si ganamos a quien nos ganó en la ida, Revancha. Con la 2.ª carta de la temporada llega además la Doble IF, con la 3.ª la Triple IF y con la 4.ª la Leyenda.</p></section>`;
 }
 const TONOS = {
   "IF":{g:["Jornada de las buenas: tres puntos a la saca.","Así se empieza la semana: con una victoria."],e:["Un punto que sabe a poco, o a mucho, según a quién le preguntes.","Reparto de puntos y a seguir."],p:["Tropiezo, pero la plantilla sigue en forma.","Toca aprender y volver a la carga."],mvp:"En forma como pocos.",des:"Para enmarcar.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente?",tags:""},
@@ -858,11 +543,12 @@ const TONOS = {
   "SAN VALENTÍN":{g:["Amor del bueno: tres puntos para el corazón.","Hoy el fútbol nos correspondió."],e:["Amor a medias: un punto para cada uno.","Una relación complicada, la de este empate."],p:["Hoy el amor no fue correspondido, pero seguimos enamorados.","Fútbol y desamor: pasa en las mejores familias."],mvp:"Se ganó el corazón de la afición.",des:"Otro flechazo.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente flechazo?",tags:" #SanValentín"},
   "PRIMAVERA":{g:["Florecen los goles y las victorias.","La primavera llegó con tres puntos."],e:["Empate primaveral: ni frío ni calor.","Un puntito de temporada: nada que alergia."],p:["Primavera aguada, pero ya saldrá el sol.","Chaparrón de esos que pasan."],mvp:"Su mejor momento: pleno florecer.",des:"También en flor.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta y suben de media. ¿Quién será el siguiente en florecer?",tags:" #Primavera"},
   "BLACK FRIDAY":{g:["Black Friday de los buenos: tres puntos en oferta.","Hoy el marcador estaba rebajado a nuestro favor."],e:["Oferta de un punto por equipo.","Un punto para cada uno: mitad de precio."],p:["Hoy no hubo descuento en defensa, pero ya llegarán las rebajas.","El viernes negro nos tocó de verdad."],mvp:"Un fichaje de oferta.",des:"Precio de ganga, calidad de primera.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente en la oferta del día?",tags:" #BlackFriday"},
-  "REYES":{g:["Los Reyes Magos nos dejaron tres puntos.","Regalo de Reyes: victoria."],e:["Empate de Reyes: un punto para cada rey.","Ni regalo ni carbón: empate."],p:["Hoy los Reyes se retrasaron, pero llegarán.","Carbón de Reyes, pero con ganas de revancha."],mvp:"Un regalo digno de Reyes.",des:"Otro regalo más.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente rey?",tags:" #Reyes"},
+  "INVIERNO":{g:["Con este frío, nada calienta más que ganar.","Bajo cero en la grada, tres puntos en el campo."],e:["Empate congelado: un punto y a por el caldo.","Ni frío ni calor: reparto de puntos."],p:["Nos dejaron helados, pero ya entraremos en calor.","Jornada bajo cero: toca echar leña."],mvp:"Puso la calefacción.",des:"Otro que no se quedó frío.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el siguiente en romper el hielo?",tags:" #InviernoFutbolero"},
+  "REVANCHA":{g:["Nos la debían desde la ida: cobrada.","En la ida ganaron ellos. La vuelta es nuestra."],e:["La revancha queda aplazada.","Cuentas a medias."],p:["La revancha tendrá que esperar.","Otra que apuntamos en la libreta."],mvp:"Vino a cobrar la deuda.",des:"También pasó factura.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién cobrará la próxima?",tags:" #Revancha"},
   "FIN DE TEMPORADA":{g:["Se acaba la liga, no el hambre: victoria.","Cerrando la temporada con buen sabor."],e:["Último empate de la temporada y a pensar en verano.","Un punto para cerrar con calma."],p:["Se acaba la liga, pero quedan ganas de revancha.","Una derrota para el recuerdo… y para aprender."],mvp:"Un cierre de temporada de los buenos.",des:"Otro para el álbum del año.",cierre:"Cada jornada, los mejores del Truskulus ganan su carta. ¿Quién será el último en sacarla esta temporada?",tags:" #FinDeTemporada"}
 };
 const listaES=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
-const EMOJI={"IF":"⚽","HALLOWEEN":"🎃","NAVIDAD":"🎄","REYES":"👑","SAN VALENTÍN":"❤️","PRIMAVERA":"🌷","BLACK FRIDAY":"🖤","FIN DE TEMPORADA":"🏆","GOLEADA":"🔥","GRAN DUELO":"⚡","EQUIPO DE LA TEMPORADA":"🏆"};
+const EMOJI={"IF":"⚽","HALLOWEEN":"🎃","NAVIDAD":"🎄","INVIERNO":"❄️","SAN VALENTÍN":"❤️","PRIMAVERA":"🌷","BLACK FRIDAY":"🖤","FIN DE TEMPORADA":"🏆","GOLEADA":"🔥","GRAN DUELO":"⚡","REVANCHA":"💥","EQUIPO DE LA TEMPORADA":"🏆"};
 function instaCaption(j){
   const m=matchOf(j), best=entriesFor(j), ed=editionFor(j), hogar=m.esLocal, gf=hogar?m.golesLocal:m.golesVisitante, gc=hogar?m.golesVisitante:m.golesLocal;
   const sinVotos=!voteTally(j).length, tono=TONOS[ed.label]||TONOS["IF"];
@@ -878,7 +564,7 @@ function instaCaption(j){
     t.push("sumó "+r.x.pts+" puntos");
     return t.length>1?listaES(t):"disputó el partido y "+t[0];
   };
-  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(CARD_ORG.includes(j)?(i===0?" MVP del partido.":" Destacado del partido."):i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===0&&sinVotos?" MVP del partido.":i===1?" Destacado del partido.":"")+" "+(i===0?tono.mvp:tono.des));
+  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(CARD_ORG.includes(j)?(i===0?" MVP del partido.":" Destacado del partido."):i===0&&sinVotos?" MVP del partido.":i===1&&!r.x.ev.includes("MVP")?" Destacado del partido.":"")+" "+(i===0?tono.mvp:tono.des));
   const otros=rows.filter(r=>r.x.goles&&!best.some(b=>b.p.id===r.p.id)).map(r=>(r.p.j.alias||r.p.full)+(r.x.goles>1?" ("+r.x.goles+")":""));
   const ataque=gf>0?"El equipo firmó "+goles(gf)+(otros.length?" y también "+(otros.length===1?"marcó ":"marcaron ")+listaES(otros)+".":"."):"";
   const defensa=gc===0?"Y sin encajar: portería a cero.":(gc<=2&&dif>=2)?"Además, solo "+goles(gc)+" encajados.":"";
@@ -887,107 +573,89 @@ function instaCaption(j){
   const empatados=best.length?rows.filter(r=>r.x.pts===best[0].x.pts).map(r=>r.p.j.alias||r.p.full):[];
   const nota=(CARD_ORG.includes(j)||j>=CARD_SIN_CARTA_DESDE)&&empatados.length>best.length?"Hubo "+empatados.length+" jugadores empatados a "+best[0].x.pts+" puntos ("+listaES(empatados)+")"+(j>=CARD_SIN_CARTA_DESDE?": en los empates tienen prioridad quienes aún no habían sacado carta.":"."):"";
   const bromaRes=(dif>0?tono.g:dif===0?tono.e:tono.p)[j%2];
-  const dos=best.length>1?(CARD_ORG.includes(j)||sinVotos?"Las dos cartas de la jornada:":"Las dos cartas de la jornada, el más votado por el equipo y el destacado del partido:"):"La carta de la jornada es para";
+  const dos=best.length>1?(CARD_ORG.includes(j)||sinVotos?"Las dos cartas de la jornada:":best[0].x.ev.includes("MVP")&&!best[1].x.ev.includes("MVP")?"Las dos cartas de la jornada, el más votado por el equipo y el destacado del partido:":"Las dos cartas de la jornada:"):"La carta de la jornada es para:";
   const bloques=[
     em+" CARTAS "+(ed.label==="IF"?"IF":ed.label)+" · JORNADA "+j+" "+em,
     titulo+": "+marcador+". "+bromaRes+"\n"+[ataque,defensa].filter(Boolean).join(" "),
     best.length?dos+"\n"+premiados.join("\n")+(nota?"\n"+nota:""):"",
+    hitosEn(j).map(r=>"💎 Carta especial "+HITOS[r.hito].titulo+" para "+r.p.full+": ya suma "+r.hito+" cartas esta temporada ("+listaES(r.js.map(n=>"J"+n))+").").join("\n"),
     [voto,proximo].filter(Boolean).join("\n"),
     tono.cierre,
     "#TruskulusFC #LigaEliteFutbol #Futbol7 #FantasyTruskulus"+tono.tags
   ];
   return bloques.filter(Boolean).join("\n\n");
 }
-function postBackground(g,ed,W,H,seed){
-  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,ed.dark[0]);bg.addColorStop(.6,ed.dark[1]);bg.addColorStop(1,ed.dark[2]);g.fillStyle=bg;g.fillRect(0,0,W,H);
-  const gl=g.createRadialGradient(W/2,640,40,W/2,640,820);gl.addColorStop(0,`rgba(${ed.glow},.42)`);gl.addColorStop(1,`rgba(${ed.glow},0)`);g.fillStyle=gl;g.fillRect(0,0,W,H);
-  decorate(g,ed,seed);
-}
-async function cardPost(r,j){                      // una sola carta, entera y centrada, en formato 4:5 para subirla tal cual
-  const ed=editionFor(j), m=j==="T"?null:matchOf(j), key="post|"+j+"|"+r.p.id+"|"+ovrAt(r.p,j)+"|"+ed.label+"|"+r.x.pts;
-  if(CARDS.has(key)) return CARDS.get(key);
-  const cd=await cardImage(r,j);
-  try{await document.fonts.load('800 60px "Bricolage Grotesque"')}catch(e){}
-  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const F='"Bricolage Grotesque",-apple-system,"Helvetica Neue",Arial,sans-serif';
-  postBackground(g,ed,W,H,r.p.id*17+3);
-  g.textAlign="center";g.fillStyle=ed.text;g.font='800 56px '+F;try{g.letterSpacing="4px"}catch(e){}
-  g.fillText("CARTA "+ed.label,W/2,118);try{g.letterSpacing="2px"}catch(e){}
-  g.font='700 32px '+F;g.fillStyle="#fff";g.fillText((j==="T"?"TEMPORADA 2026/27":"JORNADA "+j)+" · "+TEAM.toUpperCase(),W/2,168);try{g.letterSpacing="0px"}catch(e){}
-  const cw=680,ch=cw*880/600,x0=(W-cw)/2,y0=205;
-  g.save();g.shadowColor="rgba(0,0,0,.65)";g.shadowBlur=46;g.shadowOffsetY=20;g.drawImage(cd.canvas,x0,y0,cw,ch);g.restore();
-  g.fillStyle="#fff";g.font='800 44px '+F;
-  g.fillText(m?m.local+"  "+m.golesLocal+" – "+m.golesVisitante+"  "+m.visitante:"EQUIPO DE LA TEMPORADA",W/2,H-80);
-  const url=c.toDataURL("image/png"); CARDS.set(key,{url,canvas:c}); return CARDS.get(key);
-}
-async function instaImage(j){                       // imagen 4:5 para el feed de Instagram con las cartas de la jornada
-  const best=entriesFor(j), ed=editionFor(j), m=matchOf(j), key="insta|"+j+"|"+best.map(r=>r.p.id+":"+ovrAt(r.p,j)).join(",")+"|"+ed.label;
-  if(CARDS.has(key)) return CARDS.get(key);
-  const cards=await Promise.all(best.map(r=>cardImage(r,j)));
-  try{await document.fonts.load('800 60px "Bricolage Grotesque"')}catch(e){}
-  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  const F='"Bricolage Grotesque",-apple-system,"Helvetica Neue",Arial,sans-serif';
-  postBackground(g,ed,W,H,j*131+5);
-  g.textAlign="center";g.fillStyle=ed.text;g.font='800 70px '+F;try{g.letterSpacing="4px"}catch(e){}
-  g.fillText("CARTAS "+ed.label,W/2,150);try{g.letterSpacing="2px"}catch(e){}
-  g.font='700 38px '+F;g.fillStyle="#fff";g.fillText("JORNADA "+j+" · "+TEAM.toUpperCase(),W/2,212);try{g.letterSpacing="0px"}catch(e){}
-  const n=cards.length||1, cw=n===1?600:500, ch=cw*880/600, gap=36, total=n*cw+(n-1)*gap, y0=300;
-  cards.forEach((cd,i)=>{const x0=(W-total)/2+i*(cw+gap);g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=40;g.shadowOffsetY=18;g.drawImage(cd.canvas,x0,y0,cw,ch);g.restore()});
-  g.fillStyle="#fff";g.font='800 52px '+F;g.fillText(m.local+"  "+m.golesLocal+" – "+m.golesVisitante+"  "+m.visitante,W/2,H-150);
-  g.fillStyle=ed.text;g.font='700 30px '+F;try{g.letterSpacing="3px"}catch(e){}g.fillText("FANTASY "+TEAM.toUpperCase(),W/2,H-92);try{g.letterSpacing="0px"}catch(e){}
-  const url=c.toDataURL("image/png"); CARDS.set(key,{url,canvas:c}); return CARDS.get(key);
+async function bajar(cosas,titulo){                 // compartir en el móvil o descargar en el ordenador
+  const fs=await Promise.all(cosas.map(async([n,c])=>new File([await new Promise(r=>c.toBlob(r,"image/png"))],n,{type:"image/png"})));
+  if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:titulo})}catch(e){if(e.name!=="AbortError")toast("No se pudo compartir. Prueba otra vez")}return}
+  for(const f of fs){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();await new Promise(r=>setTimeout(r,250))}
+  toast(fs.length>1?"Imágenes guardadas":"Imagen guardada");
 }
 function openInsta(j){
   if(!isAdmin()) return;
-  const t=instaCaption(j);
-  sheet(`<div class="grab"></div><div class="profile"><h2>Publicación para Instagram</h2>
-    <img class="bigcard" id="instaimg" alt="Imagen de la publicación" style="aspect-ratio:4/5;background:var(--glass-strong);border-radius:14px">
-    <button class="btn" data-shareinsta="${j}" style="width:100%">Compartir imagen</button>
-    <textarea class="sel" id="insta" rows="13" readonly style="font-size:14px;line-height:1.45">${t.replace(/</g,"&lt;")}</textarea>
+  const t=instaCaption(j), ps=carrusel(j);
+  sheet(`<div class="grab"></div><div class="profile"><div><h2>Carrusel de Instagram</h2><div class="sub">${ps.length} imágenes en orden. Desliza para verlas.</div></div>
+    <div class="pases">${ps.map((_,i)=>`<figure id="pase${i}"></figure>`).join("")}</div>
+    <button class="btn" data-shareinsta="${j}" style="width:100%">Compartir las ${ps.length} imágenes</button>
+    <textarea class="sel" id="insta" rows="13" readonly aria-label="Texto de la publicación" style="line-height:1.45">${t.replace(/</g,"&lt;")}</textarea>
     <button class="btn" data-act="copyinsta" style="width:100%">Copiar texto</button>
     <button class="btn ghost" data-act="close" style="width:100%">Cerrar</button></div>`);
-  instaImage(j).then(c=>{const im=document.getElementById("instaimg");if(im)im.src=c.url});
+  (async()=>{for(let i=0;i<ps.length;i++){const c=await ps[i].f(), el=document.getElementById("pase"+i);if(!el)return;el.innerHTML=`<img src="${c.url}" alt="Imagen ${i+1} de ${ps.length}">`;await new Promise(r=>setTimeout(r))}})();
 }
 async function shareInsta(j){
   if(!isAdmin()) return;
-  const {canvas}=await instaImage(j), name="instagram-jornada-"+j+".png";
-  canvas.toBlob(async b=>{
-    const f=new File([b],name,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Cartas jornada "+j})}catch(e){}return}
-    try{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();toast("Imagen guardada")}catch(e){toast("Mantén pulsada la imagen para guardarla")}
-  },"image/png");
+  const out=[];for(const p of carrusel(j)) out.push([p.nombre,(await p.f()).canvas]);
+  bajar(out,"Cartas jornada "+j);
 }
 async function copyInsta(){
   const ta=document.getElementById("insta");
   try{await navigator.clipboard.writeText(ta.value);toast("Texto copiado")}catch(e){ta.select();toast("Selecciona y copia el texto")}
 }
 async function openCard(key){
-  const [js,pid]=key.split(":"), j=js==="T"?"T":+js, r=entriesFor(j).find(x=>x.p.id===+pid); if(!r) return;
-  const c=await cardImage(r,j);
-  sheet(`<div class="grab"></div><div class="profile"><img class="bigcard" src="${c.url}" alt="Carta de ${r.p.n}">
-    <div class="sub">Mantén pulsada la carta para guardarla, o compártela con el botón.</div>
-    ${isAdmin()?`<button class="btn" data-sharepost="${key}" style="width:100%">Descargar o compartir para Instagram (4:5)</button><button class="btn ghost" data-sharecard="${key}" style="width:100%">Carta sola (PNG)</button>`:`<button class="btn" data-sharecard="${key}" style="width:100%">Compartir carta</button>`}
+  const q=cartaDe(key); if(!q) return;
+  const c=await cardImage(q.r,q.j), ed=editionFor(q.j);
+  sheet(`<div class="grab"></div><div class="profile"><div class="vitrina" id="vitrina"><div class="giro"><img src="${c.url}" alt="Carta ${ed.label} de ${q.r.p.n}"><span class="brillo"></span></div></div>
+    <div class="sub">${q.r.hito?`Se gana al llegar a ${q.r.hito} cartas: ${listaES(q.r.js.map(n=>"J"+n))}. Los puntos y goles son la suma de esas jornadas.`:"Mueve el dedo por la carta para girarla."}</div>
+    <button class="btn" data-sharecard="${key}" style="width:100%">Compartir carta</button>
+    ${isAdmin()?`<button class="btn ghost" data-sharepost="${key}" style="width:100%">Imagen para Instagram</button>`:""}
     <button class="btn ghost" data-act="close" style="width:100%">Cerrar</button></div>`);
+  const v=document.getElementById("vitrina"), gi=v.firstElementChild;
+  v.addEventListener("pointermove",e=>{const b=v.getBoundingClientRect(),x=clamp((e.clientX-b.left)/b.width,0,1),y=clamp((e.clientY-b.top)/b.height,0,1);
+    gi.style.setProperty("--ry",(x-.5)*30+"deg");gi.style.setProperty("--rx",(.5-y)*22+"deg");gi.style.setProperty("--bx",x*100+"%");gi.style.setProperty("--by",y*100+"%")});
+  v.addEventListener("pointerleave",()=>["--rx","--ry"].forEach(k=>gi.style.setProperty(k,"0deg")));
 }
-async function sharePost(key){
-  if(!isAdmin()) return;
-  const [js,pid]=key.split(":"), j=js==="T"?"T":+js, r=entriesFor(j).find(x=>x.p.id===+pid); if(!r) return;
-  const {canvas}=await cardPost(r,j), name="instagram-"+norm(r.p.n).replace(/\W+/g,"-")+"-"+(j==="T"?"temporada":"J"+j)+".png";
-  canvas.toBlob(async b=>{
-    const f=new File([b],name,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Carta · "+r.p.n})}catch(e){}return}
-    try{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();toast("Imagen guardada")}catch(e){toast("Mantén pulsada la imagen para guardarla")}
-  },"image/png");
+const nombreCarta=q=>norm(q.r.p.n).replace(/\W+/g,"-")+"-"+(q.j==="T"?"temporada":q.r.hito?norm(HITOS[q.r.hito].label).replace(/\W+/g,"-"):"J"+q.j)+".png";
+async function sharePost(key){const q=cartaDe(key);if(!q||!isAdmin())return;bajar([["instagram-"+nombreCarta(q),(await cardPost(q.r,q.j)).canvas]],"Carta de "+q.r.p.n)}
+async function shareCard(key){const q=cartaDe(key);if(!q)return;bajar([["carta-"+nombreCarta(q),(await cardImage(q.r,q.j)).canvas]],"Carta de "+q.r.p.n)}
+
+/* ── Avisos: qué te toca hacer. Rojo = queda poco; amarillo = pendiente; verde = novedad ── */
+const IC={voto:'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>',siete:'<svg viewBox="0 0 24 24"><path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/></svg>',
+  acta:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h6M9 16h6M9 8h3"/></svg>',carta:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H8l-3-3zM12 8v7M9 11.500h6"/></svg>',foto:'<svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>',
+  campana:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>'};
+const visto=k=>{try{return localStorage.getItem("trk-"+k)==="1"}catch(e){return false}}, marcaVisto=k=>{try{localStorage.setItem("trk-"+k,"1")}catch(e){}};
+const queda=ms=>{const h=Math.floor(ms/36e5);return h>=48?"Quedan "+Math.floor(h/24)+" días":h>=1?"Queda"+(h>1?"n":"")+" "+h+(h>1?" horas":" hora"):"Queda menos de una hora"};
+function avisos(){
+  const out=[], now=Date.now(), last=PLAYED.length?PLAYED[PLAYED.length-1]:null, j=last&&last.jornada, yo=myPlayerId();
+  const jugue=last&&(!CLOUD||playedIds(last).some(p=>p.id===yo));
+  if(last&&j>=START_JORNADA&&voteOpen(j)&&!myVote(j)&&(jugue||!VOTE_ONLY_PLAYED)){
+    const r=kickoffOf(j)+VOTE_DAYS*864e5-now, u=CLOUD&&r<864e5;
+    out.push({c:u?"rojo":"",i:"voto",t:"Vota al MVP de la J"+j,d:CLOUD?queda(r)+": cierra el "+fmtClose(j)+".":"Elige a los 3 mejores del partido.",b:"Votar",a:`data-openvote="${j}"`,tab:"rank"});
+  }
+  if(!closed()&&!S.locked){
+    const r=NEXT.when-now, n=filled(), u=r<2*864e5;
+    out.push({c:u?"rojo":"",i:"siete",t:n===7?"Confirma tu 7 de la J"+NEXT.jornada:n?"Te faltan "+(7-n)+" en tu 7":"Monta tu 7 para la J"+NEXT.jornada,
+      d:(n===7?"Sin confirmar no suma puntos. ":"")+queda(r)+(NEXT.horaOk?".":" (hora por confirmar)."),b:n===7?"Revisar":"Ir",a:'data-tab="lineup"',tab:"lineup"});
+  }
+  if(last&&j>=START_JORNADA&&eventsOpen(j)&&jugue&&!EVENTS.some(e=>e.jornada===j)) out.push({c:"",i:"acta",t:"Apunta las asistencias de la J"+j,d:"Nadie ha anotado asistencias ni tarjetas todavía.",b:"Anotar",a:`data-gotoev="${j}"`,tab:"rank"});
+  if(last&&CLOUD&&votesClosed(j)&&now<kickoffOf(j)+(VOTE_DAYS+5)*864e5&&!visto("cartas"+j)){
+    const best=bestOfRound(j), mia=best.find(r=>r.p.id===yo);
+    if(best.length) out.push({c:"verde",i:"carta",t:mia?"¡Has ganado carta en la J"+j+"!":"Ya están las cartas de la J"+j,d:mia?"Tu media sube a "+ovrNow(mia.p)+".":"Para "+best.map(r=>r.p.n).join(" y ")+".",b:"Ver",a:`data-vercartas="${j}"`,info:true});
+  }
+  const me=yo&&byId(yo); if(CLOUD&&me&&!recorteDe(me)&&!S.photos[yo]&&!(DATA.fotos&&DATA.fotos[yo])) out.push({c:"",i:"foto",t:"Sube tu foto",d:"Sin ella, tu carta sale solo con tu dorsal.",b:"Subir",a:`data-player="${yo}"`});
+  return out.sort((a,b)=>["rojo","","verde"].indexOf(a.c)-["rojo","","verde"].indexOf(b.c));
 }
-async function shareCard(key){
-  const [js,pid]=key.split(":"), j=js==="T"?"T":+js, r=entriesFor(j).find(x=>x.p.id===+pid); if(!r) return;
-  const {canvas}=await cardImage(r,j), name="carta-"+norm(r.p.n).replace(/\W+/g,"-")+"-"+(j==="T"?"temporada":"J"+j)+".png";
-  canvas.toBlob(async b=>{
-    const f=new File([b],name,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Carta · "+r.p.n})}catch(e){}return}
-    try{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();toast("Carta guardada")}catch(e){toast("Mantén pulsada la carta para guardarla")}
-  },"image/png");
-}
+const avisoHtml=v=>`<button class="aviso ${v.c}" ${v.a}><span class="tj">${IC[v.i]}</span><span class="grow"><b>${v.t}</b><span class="sub">${v.d}</span></span><span class="ir">${v.b}</span></button>`;
+function openAvisos(){const a=avisos();sheet(`<div class="grab"></div><div class="sec"><h2>Avisos</h2><button class="sub" data-act="close" style="font-weight:700;min-height:44px">Cerrar</button></div><div class="avisos" style="padding:0 16px 10px">${a.map(avisoHtml).join("")||`<div class="limpio">${IC.ok}No tienes nada pendiente.</div>`}</div>`)}
 
 /* ── Render e interacción ── */
 function render(){
@@ -995,15 +663,17 @@ function render(){
   document.getElementById("app").innerHTML=gate?viewLogin():head()+({home:viewHome,lineup:viewLineup,market:viewMarket,rank:viewRank,liga:viewLiga})[tab]();
   document.querySelector(".tabs").hidden=gate;
   if(!gate) hydrateCards();
-  document.getElementById("tabs").innerHTML=TABS.map(([k,l,ic])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${ic}${l}</button>`).join("");
+  document.querySelectorAll(".seg").forEach(s=>{const b=s.querySelector('[aria-pressed="true"]');if(b)s.scrollLeft=b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2});
+  const av=gate?[]:avisos();
+  document.getElementById("tabs").innerHTML=TABS.map(([k,l,ic])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${ic}${l}${tab!==k&&av.some(a=>a.tab===k)?'<span class="globo" aria-label="Tienes algo pendiente"></span>':""}</button>`).join("");
 }
 function sheet(html){document.getElementById("layer").innerHTML=html?`<div class="scrim" data-act="close"><div class="sheet glass" role="dialog">${html}</div></div>`:"";if(html)hydrateCards()}
 let pickIdx=null;
 function resizePhoto(file,cb){
   const img=new Image(), url=URL.createObjectURL(file);
-  img.onload=()=>{const s=192,c=document.createElement("canvas");c.width=c.height=s;
+  img.onload=()=>{const s=360,c=document.createElement("canvas");c.width=c.height=s;
     const side=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,s,s);
-    URL.revokeObjectURL(url);cb(c.toDataURL("image/jpeg",.82))};
+    URL.revokeObjectURL(url);let q=.85,d=c.toDataURL("image/jpeg",q);while(d.length>58000&&q>.3){q-=.1;d=c.toDataURL("image/jpeg",q)}cb(d)};
   img.src=url;
 }
 document.addEventListener("change",e=>{
@@ -1014,10 +684,13 @@ document.addEventListener("change",e=>{
   });
 });
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-tab],[data-slot],[data-pick],[data-act],[data-j],[data-join],[data-ev],[data-gotovote],[data-card],[data-openvote],[data-mgr],[data-gotolineup],[data-sharecard],[data-sharepost],[data-insta],[data-shareinsta],[data-form],[data-cap],[data-injure],[data-heal],[data-mf],[data-ms],[data-rv],[data-player]"); if(!t)return;
+  const t=e.target.closest("[data-tab],[data-gotoev],[data-vercartas],[data-slot],[data-pick],[data-act],[data-j],[data-join],[data-ev],[data-gotovote],[data-card],[data-openvote],[data-mgr],[data-gotolineup],[data-sharecard],[data-sharepost],[data-insta],[data-shareinsta],[data-form],[data-cap],[data-injure],[data-heal],[data-mf],[data-ms],[data-rv],[data-player]"); if(!t)return;
   const d=t.dataset;
   if(d.act==="close"){ if(t.classList.contains("scrim")&&e.target.closest(".sheet"))return; sheet(""); return }
-  if(d.tab){tab=d.tab;sheet("");render();window.scrollTo(0,0)}
+  if(d.act==="avisos") openAvisos();
+  else if(d.tab){tab=d.tab;sheet("");render();window.scrollTo(0,0)}
+  else if(d.gotoev){tab="rank";rankView="jor";jsel=+d.gotoev;sheet("");render();document.getElementById("eventos").scrollIntoView()}
+  else if(d.vercartas){marcaVisto("cartas"+d.vercartas);tab="rank";rankView="cards";sheet("");render();window.scrollTo(0,0)}
   else if(d.player){sheet(profile(+d.player))}
   else if(d.injure){setInjury(+d.injure,true)}
   else if(d.heal){setInjury(+d.heal,false)}
@@ -1061,11 +734,9 @@ async function changeEvent(j,pid,kind,delta){
 }
 function voteBanner(){
   const j=PLAYED.length?PLAYED[PLAYED.length-1].jornada:null; if(!j||j<START_JORNADA||!voteOpen(j)) return "";
-  const m=matchOf(j), pl=playedIds(m), puede=!CLOUD||(ME&&(!VOTE_ONLY_PLAYED||pl.some(p=>p.id===ME.player_id)));
-  if(!puede) return `<div class="glass card"><div class="eyebrow">Votación MVP · J${j}</div><span class="sub">Está abierta hasta el ${fmtClose(j)}. Solo votan quienes jugaron el partido.</span></div>`;
-  const ya=myVote(j);
-  return ya?`<button class="glass card" style="text-align:left" data-openvote="${j}"><div class="eyebrow">Votación MVP · J${j}</div><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>Ya has votado</b><span class="sub" style="color:var(--accent);font-weight:700">Cambiar mi voto</span></div></button>`
-    :`<button class="glass card" style="text-align:left;border-color:var(--gold)" data-openvote="${j}"><div class="eyebrow" style="color:var(--gold)">Votación abierta · J${j}</div><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b class="num" style="font-size:20px">Vota a los 3 mejores del partido</b></div><span class="sub">Cierra el ${fmtClose(j)}. Solo te lleva un minuto.</span></button>`;
+  const v=avisos().find(a=>a.i==="voto"); if(v) return avisoHtml(v);
+  return myVote(j)?`<button class="glass limpio" data-openvote="${j}" style="width:100%">${IC.ok}<span style="flex:1">Has votado en la J${j}</span><span class="sub">Cambiar mi voto</span></button>`
+    :`<div class="glass limpio"><span class="sub">La votación de la J${j} está abierta hasta el ${fmtClose(j)}. Solo votan quienes jugaron.</span></div>`;
 }
 function openVote(j){
   jsel=j; const m=matchOf(j);
@@ -1098,12 +769,10 @@ async function setInjury(pid,on){
 function viewLogin(){
   if(booting) return `<section class="glass empty"><h2>Cargando…</h2></section>`;
   const claimed=new Set(CLAIMED);
-  return `<div class="top"><div><div class="eyebrow">Liga Elite Fútbol · F7 · ${DATA.grupo}</div><h1>Fantasy ${TEAM}</h1></div></div>
-  <section class="glass card" style="text-align:center;justify-items:center">${crest(TEAM_ID,TEAM,72)}<h2>¿Quién eres?</h2>
-    <p class="sub" style="margin:0;max-width:32ch">Elige tu ficha. La primera vez creas un PIN de 4 cifras; después lo escribes para entrar.</p></section>
+  return `<header class="campo alto" style="text-align:center">${LINEAS}<div style="display:grid;gap:10px;justify-items:center;padding:14px 0 10px">${crest(TEAM_ID,TEAM,112)}<h1 style="font-size:52px">Fantasy Truskulus</h1><div style="font-weight:600;max-width:32ch">Elige tu ficha. La primera vez creas un PIN de 4 cifras; después entras con él.</div></div></header>
   <section class="glass"><div class="list">${[...P].sort((a,b)=>(Number(a.num)||999)-(Number(b.num)||999)).map(p=>`<button class="row" data-join="${p.id}"><div class="av">${faceOf(p,p.num)}</div>
-    <div class="grow"><b>${p.n}</b><span class="sub">${p.full} · #${p.num}</span></div>
-    <span class="posdot ${claimed.has(p.id)?"":"p-MED"}" style="${claimed.has(p.id)?"background:var(--muted)":""}">${claimed.has(p.id)?"ENTRAR":"LIBRE"}</span></button>`).join("")}</div></section>`;
+    <div class="grow"><b>${p.n}</b><span class="sub">${p.full}</span></div>
+    <span class="posdot ${claimed.has(p.id)?"":"p-MED"}" style="${claimed.has(p.id)?"background:var(--muted)":""}">${claimed.has(p.id)?"Entrar":"Libre"}</span></button>`).join("")}</div></section>`;
 }
 function joinSheet(pid){
   const p=byId(pid), claimed=CLAIMED.includes(pid);
@@ -1171,10 +840,10 @@ function lineupView(bd,titulo){
     <div style="padding:0 16px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px">
       <div><div class="eyebrow">Puntos de la jornada</div><div class="num" style="font-size:44px;font-weight:800;line-height:1">${fmt(bd.total)}</div></div>
       <div class="sub" style="text-align:right;max-width:55%">${!votesClosed(bd.m.jornada)&&voteOpen(bd.m.jornada)?`<button class="chip" data-openvote="${bd.m.jornada}" style="color:var(--accent);font-weight:700;margin-bottom:4px">Votar MVP</button><br>`:""}${bd.confirmed?"":"7 sin confirmar: no cuenta para la clasificación. "}${pendiente?"Faltan los puntos de la votación del MVP (cierra el "+fmtClose(bd.m.jornada)+").":""}</div></div>
-    <div class="pitch" style="margin:0 12px 12px" aria-label="Alineación con puntos">${["DEL","MED","DEF","POR"].map(pos=>`<div class="line">${idx[pos].map(slot).join("")}</div>`).join("")}</div>
+    <div class="pitch" style="margin:0 12px 12px" aria-label="Alineación con puntos"><span class="area"></span>${["DEL","MED","DEF","POR"].map(pos=>`<div class="line">${idx[pos].map(slot).join("")}</div>`).join("")}</div>
     <div class="list">${[...bd.rows].sort((a,b)=>b.total-a.total).map(r=>`<button class="row" data-player="${r.p.id}" style="align-items:flex-start"><div class="av">${faceOf(r.p,r.p.num)}</div>
       <div class="grow"><b>${r.p.n} <span class="sub">de ${POS[r.pos]||r.pos}</span></b>
-        <div class="chips">${r.parts.map(([l,v])=>`<span class="chip ${v<0?"neg":""}">${v?fmt(v)+" ":""}${l}</span>`).join("")}${r.cap?`<span class="chip" style="background:var(--gold);color:#2a1d00;border-color:transparent">Capitán x2 (${fmt(r.sub)} + ${fmt(r.sub)})</span>`:""}</div></div>
+        <div class="chips">${r.parts.map(([l,v])=>`<span class="chip ${v<0?"neg":""}">${v?fmt(v)+" ":""}${l}</span>`).join("")}${r.cap?`<span class="chip" style="background:var(--cta);color:var(--cta-fg);border-color:transparent">Capitán x2 (${fmt(r.sub)} + ${fmt(r.sub)})</span>`:""}</div></div>
       <div class="pts ${r.total<0?"neg":""}">${fmt(r.total)}</div></button>`).join("")}</div></section>`;
 }
 function myLineupSection(j){
@@ -1197,10 +866,11 @@ function standings(){
 }
 function viewManagers(){
   const r=standings(), any=r.some(x=>x.lj);
-  const head=`<section class="glass"><div class="sec"><h2>Clasificación del fantasy</h2><span class="eyebrow">${MEMBERS.length} de ${P.length} dentro</span></div>`;
+  const head=`<section class="glass"><div class="sec"><h2>Clasificación</h2><span class="eyebrow">Toca para ver su 7</span></div>`;
+  const pod=any&&r.length>=3?`<div class="podio">${[1,0,2].map(i=>`<button class="p${i+1}" data-mgr="${r[i].m.id}"><div class="av">${faceOf(r[i].p,r[i].p.num)}</div><b>${r[i].p.n}</b><i>${r[i].total}</i></button>`).join("")}</div>`:"";
   const rows=r.map((x,i)=>`<button class="row ${x.m.id===(ME&&ME.id)?"me":""}" data-mgr="${x.m.id}"><span class="rank ${any&&i<3?"top3":""}">${i+1}</span><div class="av">${faceOf(x.p,x.p.num)}</div>
-    <div class="grow"><b>${x.p.n}</b><span class="sub">${x.lj?"Última jornada "+fmt(x.last)+" · toca para ver su 7":"Sin jornadas todavía"}</span></div><div class="pts">${x.total}</div></button>`).join("");
-  return head+(any?"":`<p class="sub" style="padding:0 16px">Los puntos empiezan a contar en la Jornada ${START_JORNADA}. Confirma tu 7 antes del partido.</p>`)+`<div class="list">${rows}</div></section>`;
+    <div class="grow"><b>${x.p.n}</b><span class="sub">${x.lj?"Última jornada "+fmt(x.last):"Sin jornadas todavía"}</span></div><div class="pts">${x.total}</div></button>`).join("");
+  return head+(any?"":`<p class="sub" style="padding:0 16px">Los puntos empiezan a contar en la Jornada ${START_JORNADA}. Confirma tu 7 antes del partido.</p>`)+pod+`<div class="list" style="padding-top:8px">${rows}</div></section>`;
 }
 async function cloudStart(){
   try{

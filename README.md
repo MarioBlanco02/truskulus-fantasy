@@ -84,3 +84,12 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 - El 7 de los demás no se ve hasta que empieza el partido.
 - Las posiciones las elige cada jugador en su ficha. Hasta entonces se usan las provisionales de `DEFPOS`.
 - Si la liga cambia su API, `scrape.py` puede dejar de funcionar.
+
+## Diseño: cartas, carrusel y avisos
+
+- `src/cartas.js` dibuja las cartas y el carrusel de Instagram; `src/estilos.css` es el diseño de la app. `build.py` los inserta en la web junto con `assets/` (tipografías Sofia Sans, licencia OFL, y `recortes.json`, los retratos sin fondo con el mismo encuadre).
+- **Ediciones por fecha** (solo las que coinciden con jornadas): Halloween, Black Friday, Navidad, Invierno, San Valentín, Primavera y Fin de temporada. **Por lo que pasa en el campo:** Revancha (ganar a quien nos ganó en la ida), Goleada (6 goles o más) y Gran duelo (rival entre los 3 primeros). Si no hay ninguna, En forma.
+- **Cartas especiales por acumular:** 2.ª carta de la temporada, Doble IF; 3.ª, Triple IF; 4.ª, Leyenda. Son un reconocimiento: no cambian puntos, media ni valor de mercado.
+- **Carrusel:** portada, una imagen por carta, cartas especiales y resumen del partido, numeradas en orden.
+- **Avisos** (`avisos()`): votar, confirmar el 7, anotar asistencias, cartas nuevas y foto. Rojo si queda poco (24 h para votar, 48 h para el 7).
+- Si un jugador sube su foto desde la app, sustituye a su recorte y sale en un medallón.

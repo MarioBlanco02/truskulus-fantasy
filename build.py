@@ -1,9 +1,21 @@
 #!/usr/bin/env python3
 """Genera index.html insertando data.json y, si existen SUPABASE_URL y SUPABASE_ANON_KEY, la conexión a Supabase."""
+import base64
 import json
 import os
 
-tpl = open("template.html", encoding="utf-8").read()
+def lee(ruta):
+    return open(ruta, encoding="utf-8").read()
+
+
+def fuente(nombre, ruta):        # tipografías incrustadas: la web y las imágenes no dependen de ningún servicio externo
+    b64 = base64.b64encode(open(ruta, "rb").read()).decode()
+    return f'@font-face{{font-family:"{nombre}";font-weight:1 1000;font-display:swap;src:url(data:font/woff2;base64,{b64}) format("woff2")}}'
+
+
+tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
+tpl = tpl.replace("/*FUENTES*/", fuente("Titulos", "assets/titulos.woff2") + fuente("Texto", "assets/texto.woff2"))
+tpl = tpl.replace("/*RECORTES*/", lee("assets/recortes.json"))
 data = json.dumps(json.load(open("data.json", encoding="utf-8")), ensure_ascii=False, separators=(",", ":"))
 url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_ANON_KEY")
 cfg = json.dumps({"url": url, "key": key}) if url and key else "null"
@@ -16,7 +28,7 @@ open("index.html", "w", encoding="utf-8").write(html)   # versión para el Artif
 os.makedirs("site", exist_ok=True)
 page = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-        '<meta name="theme-color" content="#07120d">' + html + "</html>")
+        '<meta name="theme-color" content="#0b8344">' + html + "</html>")
 open("site/index.html", "w", encoding="utf-8").write(page)
 # Versión sin servidor (solo para generar la publicación semanal desde la automatización; no se publica)
 os.makedirs("site-local", exist_ok=True)

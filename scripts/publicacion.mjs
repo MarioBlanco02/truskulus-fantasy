@@ -1,5 +1,5 @@
 // Genera la publicación de Instagram de la última jornada con votación cerrada:
-// una imagen por carta, una con las dos juntas y el texto. Sin servidor, usa data.json; con Supabase añade eventos, votos y lesiones.
+// un carrusel 4:5 (portada, una imagen por carta, cartas especiales y resumen del partido) y el texto. Sin servidor, usa data.json; con Supabase añade eventos, votos y lesiones.
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
@@ -42,8 +42,7 @@ const resultado = await page.evaluate(async ({ events, votes, injuries, jornadas
   if (!cerradas.length) return null;
   const j = cerradas[cerradas.length - 1], mejores = bestOfRound(j), out = { jornada: j, edicion: editionFor(j).label, archivos: {} };
   out.texto = instaCaption(j);
-  out.archivos[`instagram-J${j}-las-dos.png`] = (await instaImage(j)).url;
-  for (const r of mejores) out.archivos[`instagram-${norm(r.p.n).replace(/\W+/g, "-")}-J${j}.png`] = (await cardPost(r, j)).url;
+  for (const p of carrusel(j)) out.archivos[p.nombre] = (await p.f()).url;     // portada, cartas, hitos y resumen, en orden
   return out;
 }, { events, votes, injuries, jornadas, members });
 await browser.close();
