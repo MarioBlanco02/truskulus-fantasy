@@ -664,7 +664,8 @@ const CARD_BONUS = [0.5,0.3];      // prima de valor de mercado (M€) para el 1
 const OVR_BASE = 80;               // media inicial de todas las cartas; sube 1 punto por cada carta conseguida
 // A mano: jornada → [carta del más votado, carta elegida por el administrador]. Úsalo cuando haya empate o se quiera decidir.
 // Con un solo jugador, esa es la carta 1 (MVP elegido por la organización) y la carta 2 se calcula sola por rendimiento.
-const CARD_OVERRIDES = {6:[7060,8765], 9:[9005]};   // J6: Carmena (más votado) y Willy · J9: Blanco Jr
+const CARD_OVERRIDES = {6:[7060,8765], 9:[9005,8997]};   // J6: Carmena (más votado) y Willy · J9: Blanco Jr y Secilla
+const CARD_ORG = [9];                // jornadas con cartas elegidas por la organización (el texto de Instagram no habla de votación)
 const CARD_NUEVA_REGLA_DESDE = 6;   // antes de esta jornada se mantienen las cartas ya publicadas (los 2 con más votos y puntos)
 const CARD_MIN = 6;                // puntos mínimos de la jornada para merecer carta
 const CARDS = new Map();
@@ -862,13 +863,13 @@ function instaCaption(j){
     t.push("sumó "+r.x.pts+" puntos");
     return t.length>1?listaES(t):"disputó el partido y "+t[0];
   };
-  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(i===0&&CARD_OVERRIDES[j]&&CARD_OVERRIDES[j].length===1?" MVP del partido, elección de la organización.":i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===1?" Destacado del partido.":""));
+  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(CARD_ORG.includes(j)?(i===0?" MVP del partido.":" Destacado del partido."):i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===1?" Destacado del partido.":""));
   const otros=rows.filter(r=>r.x.goles&&!best.some(b=>b.p.id===r.p.id)).map(r=>(r.p.j.alias||r.p.full)+(r.x.goles>1?" ("+r.x.goles+")":""));
   const ataque=gf>0?"El equipo firmó "+goles(gf)+(otros.length?" y también "+(otros.length===1?"marcó ":"marcaron ")+listaES(otros)+".":"."):"";
   const defensa=gc===0?"Y sin encajar: portería a cero.":(gc<=2&&dif>=2)?"Además, solo "+goles(gc)+" encajados.":"";
   const voto="";
   const sig=UPCOMING[0], proximo=sig?"Próxima parada: Jornada "+sig.jornada+" ante "+(sig.esLocal?sig.visitante:sig.local)+", el "+dfmt(sig.fecha,{weekday:"long",day:"numeric",month:"long"}).replace(", "," ")+".":"";
-  const dos=best.length>1?(CARD_OVERRIDES[j]&&CARD_OVERRIDES[j].length===1?"Las dos cartas de la jornada, el MVP del partido y el destacado:":"Las dos cartas de la jornada, el más votado por el equipo y el destacado del partido:"):"La carta de la jornada es para";
+  const dos=best.length>1?(CARD_ORG.includes(j)?"Las dos cartas de la jornada, elegidas por la organización:":"Las dos cartas de la jornada, el más votado por el equipo y el destacado del partido:"):"La carta de la jornada es para";
   const bloques=[
     em+" CARTAS "+(ed.label==="IF"?"IF":ed.label)+" · JORNADA "+j+" "+em,
     titulo+": "+marcador+".\n"+[ataque,defensa].filter(Boolean).join(" "),

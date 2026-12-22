@@ -140,6 +140,14 @@ def main(out):
             previo = json.load(f)
     except (OSError, ValueError):
         previo = {}
+    # La API a veces recorta los nombres de los equipos ("Alvarez Mengibar Bro"): se recupera el nombre largo de la versión anterior
+    largos = {n for m in previo.get("partidos", []) for n in (m.get("local"), m.get("visitante")) if n}
+    def completo(n):
+        return next((l for l in largos if n and len(l) > len(n) and l.startswith(n)), n)
+    for m in matches:
+        m["local"], m["visitante"] = completo(m["local"]), completo(m["visitante"])
+    for t in standings:
+        t["nombre"] = completo(t["nombre"])
     for nuevo, antiguo in ((fotos, previo.get("fotos", {})), (logos, previo.get("escudos", {}))):
         for k, v in antiguo.items():
             if v and not nuevo.get(k):
