@@ -38,6 +38,10 @@ La liga ya no publica las fotos de los jugadores (la API devuelve `photoUrl` vac
 
 En Ranking → Jornadas, cada jornada que cuenta (desde la J4) muestra tu 7 sobre el campo con los puntos de cada jugador y, debajo, el desglose de dónde salen: jugar, goles, asistencias, tarjetas, bonus por el hueco, portería a cero, votación del MVP y capitán x2. En Inicio hay un acceso a tus puntos de la última jornada, y en la clasificación del fantasy se puede tocar a un compañero para ver su 7 (visible desde que empieza el partido).
 
+## Desempate de cartas desde la J9
+
+Si dos o más jugadores empatan (a votos o a rendimiento), tiene prioridad quien menos cartas tenía antes de esa jornada, y los que nunca han sacado ninguna van primero. Después se mira puntos acumulados y, por último, el identificador. Las cartas de la J9 salen por esta regla, sin fijarlas a mano. Si nadie vota, el texto de Instagram no menciona votación y explica el empate.
+
 ## Empates en la votación
 
 Con empate los jugadores suman lo mismo y se salta el puesto siguiente (dos primeros con +3, el siguiente con +1). Si nadie vota, nadie recibe el bonus de MVP y las cartas se dan por puntos. Para las 2 cartas de la jornada se desempata por: votos, votos de primer puesto, puntos de la jornada, goles, asistencias y puntos acumulados.

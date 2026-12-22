@@ -664,8 +664,9 @@ const CARD_BONUS = [0.5,0.3];      // prima de valor de mercado (M€) para el 1
 const OVR_BASE = 80;               // media inicial de todas las cartas; sube 1 punto por cada carta conseguida
 // A mano: jornada → [carta del más votado, carta elegida por el administrador]. Úsalo cuando haya empate o se quiera decidir.
 // Con un solo jugador, esa es la carta 1 (MVP elegido por la organización) y la carta 2 se calcula sola por rendimiento.
-const CARD_OVERRIDES = {6:[7060,8765], 9:[8997,9005]};   // J6: Carmena (más votado) y Willy · J9: Secilla (MVP) y Blanco Jr
-const CARD_ORG = [9];                // jornadas con cartas fijadas a mano: el texto de Instagram habla de los datos del partido, no de la votación
+const CARD_OVERRIDES = {6:[7060,8765]};   // J6: Carmena (más votado) y Willy
+const CARD_ORG = [];                 // jornadas con cartas fijadas a mano en las que el texto no habla de votación
+const CARD_SIN_CARTA_DESDE = 9;       // desde esta jornada, en un empate sale carta quien menos cartas tiene (los que nunca han sacado, primero)
 const CARD_NUEVA_REGLA_DESDE = 6;   // antes de esta jornada se mantienen las cartas ya publicadas (los 2 con más votos y puntos)
 const CARD_MIN = 6;                // puntos mínimos de la jornada para merecer carta
 const CARDS = new Map();
@@ -716,7 +717,8 @@ function bestOfRound(j){
   const rows=P.map(p=>({p,x:p.log.find(l=>l.m.jornada===j),vp:votes.get(p.id)||0})).filter(r=>r.x&&!r.x.lesion&&!r.x.ausente);
   const ov=CARD_OVERRIDES[j];
   if(ov&&ov.length>1) return ov.map(id=>rows.find(r=>r.p.id===id)).filter(Boolean);
-  const porRendimiento=(a,b)=>b.x.pts-a.x.pts||b.x.goles-a.x.goles||b.x.asist-a.x.asist||acum(b.p)-acum(a.p)||a.p.id-b.p.id;
+  const previas=p=>p.cards.filter(c=>c.j<j).length;                              // cartas que ya tenía antes de esta jornada
+  const porRendimiento=(a,b)=>b.x.pts-a.x.pts||b.x.goles-a.x.goles||b.x.asist-a.x.asist||(j>=CARD_SIN_CARTA_DESDE?previas(a.p)-previas(b.p):0)||acum(b.p)-acum(a.p)||a.p.id-b.p.id;
   const primero=(ov&&rows.find(r=>r.p.id===ov[0]))
     ||rows.filter(r=>r.vp>0).sort((a,b)=>b.vp-a.vp||primeros(b.p.id)-primeros(a.p.id)||porRendimiento(a,b))[0]
     ||rows.filter(r=>r.x.pts>=CARD_MIN).sort(porRendimiento)[0];
@@ -851,6 +853,7 @@ const listaES=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length
 const EMOJI={"IF":"⚽","HALLOWEEN":"🎃","NAVIDAD":"🎄","REYES":"👑","SAN VALENTÍN":"❤️","PRIMAVERA":"🌷","BLACK FRIDAY":"🖤","FIN DE TEMPORADA":"🏆","GOLEADA":"🔥","GRAN DUELO":"⚡","EQUIPO DE LA TEMPORADA":"🏆"};
 function instaCaption(j){
   const m=matchOf(j), best=entriesFor(j), ed=editionFor(j), hogar=m.esLocal, gf=hogar?m.golesLocal:m.golesVisitante, gc=hogar?m.golesVisitante:m.golesLocal;
+  const sinVotos=!voteTally(j).length;
   const dif=gf-gc, rows=P.map(p=>({p,x:p.log.find(l=>l.m.jornada===j)})).filter(r=>r.x&&!r.x.ausente&&!r.x.lesion), em=EMOJI[ed.label]||"⚽";
   const goles=n=>n===1?"1 gol":n+" goles", titulo=dif>=4?"Victoria contundente":dif>0?"Victoria":dif===0?"Empate":"Derrota";
   const marcador=m.local+" "+m.golesLocal+" - "+m.golesVisitante+" "+m.visitante;
@@ -863,15 +866,15 @@ function instaCaption(j){
     t.push("sumó "+r.x.pts+" puntos");
     return t.length>1?listaES(t):"disputó el partido y "+t[0];
   };
-  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(CARD_ORG.includes(j)?(i===0?" MVP del partido.":" Destacado del partido."):i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===1?" Destacado del partido.":""));
+  const premiados=best.map((r,i)=>(i===0?"🏆 ":"⭐ ")+r.p.full+" (media "+ovrAt(r.p,j)+"): "+desc(r)+"."+(CARD_ORG.includes(j)?(i===0?" MVP del partido.":" Destacado del partido."):i===0&&voteTally(j).length&&!r.x.ev.includes("MVP")?" Más votado por el equipo.":i===0&&sinVotos?" MVP del partido.":i===1?" Destacado del partido.":""));
   const otros=rows.filter(r=>r.x.goles&&!best.some(b=>b.p.id===r.p.id)).map(r=>(r.p.j.alias||r.p.full)+(r.x.goles>1?" ("+r.x.goles+")":""));
   const ataque=gf>0?"El equipo firmó "+goles(gf)+(otros.length?" y también "+(otros.length===1?"marcó ":"marcaron ")+listaES(otros)+".":"."):"";
   const defensa=gc===0?"Y sin encajar: portería a cero.":(gc<=2&&dif>=2)?"Además, solo "+goles(gc)+" encajados.":"";
   const voto="";
   const sig=UPCOMING[0], proximo=sig?"Próxima parada: Jornada "+sig.jornada+" ante "+(sig.esLocal?sig.visitante:sig.local)+", el "+dfmt(sig.fecha,{weekday:"long",day:"numeric",month:"long"}).replace(", "," ")+".":"";
   const empatados=best.length?rows.filter(r=>r.x.pts===best[0].x.pts).map(r=>r.p.j.alias||r.p.full):[];
-  const nota=CARD_ORG.includes(j)&&empatados.length>best.length?"Hubo "+empatados.length+" jugadores empatados a "+best[0].x.pts+" puntos ("+listaES(empatados)+").":"";
-  const dos=best.length>1?(CARD_ORG.includes(j)?"Las dos cartas de la jornada:":"Las dos cartas de la jornada, el más votado por el equipo y el destacado del partido:"):"La carta de la jornada es para";
+  const nota=(CARD_ORG.includes(j)||j>=CARD_SIN_CARTA_DESDE)&&empatados.length>best.length?"Hubo "+empatados.length+" jugadores empatados a "+best[0].x.pts+" puntos ("+listaES(empatados)+")"+(j>=CARD_SIN_CARTA_DESDE?": en los empates tienen prioridad quienes aún no habían sacado carta.":"."):"";
+  const dos=best.length>1?(CARD_ORG.includes(j)||sinVotos?"Las dos cartas de la jornada:":"Las dos cartas de la jornada, el más votado por el equipo y el destacado del partido:"):"La carta de la jornada es para";
   const bloques=[
     em+" CARTAS "+(ed.label==="IF"?"IF":ed.label)+" · JORNADA "+j+" "+em,
     titulo+": "+marcador+".\n"+[ataque,defensa].filter(Boolean).join(" "),
