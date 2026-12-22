@@ -15,6 +15,7 @@ API = "https://api.playooz.com"
 TENANT = "www.ligaelitefutbol.com"
 EVENT_ID = 302      # Zona Sur Domingo Tarde 2026-2027
 TEAM_ID = 1092      # Truskulus FC
+NOMBRES_LARGOS = {"Alvarez Mengibar Brokers"}   # nombres que la API recorta
 ROUND_ID, GROUP_ID = 163, 521   # Liga regular, grupo Preferente (por si la API ya no los da en el calendario)
 
 
@@ -141,7 +142,7 @@ def main(out):
     except (OSError, ValueError):
         previo = {}
     # La API a veces recorta los nombres de los equipos ("Alvarez Mengibar Bro"): se recupera el nombre largo de la versión anterior
-    largos = {n for m in previo.get("partidos", []) for n in (m.get("local"), m.get("visitante")) if n}
+    largos = {n for m in previo.get("partidos", []) for n in (m.get("local"), m.get("visitante")) if n} | NOMBRES_LARGOS
     def completo(n):
         return next((l for l in largos if n and len(l) > len(n) and l.startswith(n)), n)
     for m in matches:
