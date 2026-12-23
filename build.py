@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 
 def lee(ruta):
     return open(ruta, encoding="utf-8").read()
@@ -16,6 +17,7 @@ def fuente(nombre, ruta):        # tipografías incrustadas: la web y las imáge
 
 
 tpl = lee("template.html").replace("/*CARTAS*/", lee("src/cartas.js")).replace("/*GORROS*/", lee("src/gorros.js")).replace("/*MOVIL*/", lee("src/movil.js")).replace("/*EFECTOS*/", lee("src/efectos.js")).replace("/*ALBUM*/", lee("src/album.js")).replace("/*ESTILOS*/", lee("src/estilos.css"))
+sin_fuentes = tpl
 tpl = tpl.replace("/*FUENTES*/", fuente("Titulos", "assets/titulos.woff2") + fuente("Texto", "assets/texto.woff2"))
 
 
@@ -31,6 +33,18 @@ def recortes(en_archivos):       # en la web, retratos HD en archivos aparte (ca
             v["u"] = "data:image/webp;base64," + base64.b64encode(crudo).decode()
     return json.dumps(out, separators=(",", ":"))
 
+
+if "--ficticio" in sys.argv:       # versión de pruebas: jugadores inventados, sin servidor y sin tocar la web real
+    sys.path.insert(0, "scripts")
+    from datos_ficticios import anonimiza
+    codigo, d, r = anonimiza(sin_fuentes, json.load(open("data.json", encoding="utf-8")), json.loads(recortes(False)))
+    codigo = codigo.replace("/*FUENTES*/", fuente("Titulos", "assets/titulos.woff2") + fuente("Texto", "assets/texto.woff2"))
+    codigo = codigo.replace("/*DATA*/", json.dumps(d, ensure_ascii=False)).replace("/*CONFIG*/", "null").replace("<!--SUPABASE_SCRIPT-->", "")
+    os.makedirs("site-prueba", exist_ok=True)
+    open("site-prueba/index.html", "w", encoding="utf-8").write('<!doctype html><html lang="es"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' + codigo.replace("/*RECORTES*/", json.dumps(r)) + "</html>")
+    print("site-prueba/index.html generado con jugadores inventados")
+    raise SystemExit
 
 data = json.dumps(json.load(open("data.json", encoding="utf-8")), ensure_ascii=False, separators=(",", ":"))
 url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_ANON_KEY")

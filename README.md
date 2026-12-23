@@ -122,3 +122,5 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 - **Permisos mínimos** (`supabase/007_permisos_minimos.sql`): sin sesión solo se leen los horarios y qué fichas están ocupadas; con sesión, cada uno escribe lo suyo y nadie puede borrar. Las tablas y funciones nuevas nacen cerradas: hay que dar permisos a mano.
 - **Lesiones**: son datos de salud. Solo en Supabase, nunca en el código ni en archivos del repositorio.
 - **Web**: política de contenido (CSP) que solo permite hablar con la propia web y con Supabase, sin recursos de terceros, y `noindex` para que no salga en buscadores.
+- **Uso de IA**: [`POLITICA_IA.md`](POLITICA_IA.md) dice qué puede ver una IA y qué no; `CLAUDE.md` son las reglas que siguen las herramientas.
+- **Pruebas sin datos personales**: `python3 build.py --ficticio && node scripts/prueba.mjs` (necesita Playwright). Genera `site-prueba/` con jugadores inventados.
