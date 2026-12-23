@@ -28,7 +28,7 @@ jobs:
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - name: Generar las imágenes y el texto
         run: node scripts/publicacion.mjs
-      - name: Guardar los archivos (el repositorio es público: los puede bajar cualquiera con cuenta de GitHub, por eso duran 3 días)
+      - name: Guardar los archivos 3 días (el repositorio es público y los puede bajar cualquiera con cuenta de GitHub)
         if: ${{ hashFiles('publicacion/jornada.txt') != '' }}
         uses: actions/upload-artifact@v4
         with:
