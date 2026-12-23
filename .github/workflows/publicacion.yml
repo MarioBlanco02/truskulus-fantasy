@@ -28,13 +28,13 @@ jobs:
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - name: Generar las imágenes y el texto
         run: node scripts/publicacion.mjs
-      - name: Guardar los archivos (solo los ves tú, con tu sesión de GitHub)
+      - name: Guardar los archivos (el repositorio es público: los puede bajar cualquiera con cuenta de GitHub, por eso duran 3 días)
         if: ${{ hashFiles('publicacion/jornada.txt') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: publicacion-instagram
           path: publicacion/
-          retention-days: 90
+          retention-days: 3
       - name: Avisarte con una incidencia
         if: ${{ hashFiles('publicacion/jornada.txt') != '' }}
         run: |

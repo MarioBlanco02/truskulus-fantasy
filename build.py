@@ -37,14 +37,20 @@ url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_ANON_KEY")
 if (key or "").startswith("eyJ") and "oxbjflzjyupnuqqmjiuc" in (url or ""):      # Supabase retira las claves antiguas a finales de 2026; esta es la pública nueva
     key = "sb_publishable_cSoa2pg01Rcrd_u2rRHRuA_04_VQfOk"
 cfg = json.dumps({"url": url, "key": key}) if url and key else "null"
-lib = ('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>'
+lib = ('<script src="supabase-2.45.4.js"></script>'
        if cfg != "null" else "")
 html = tpl.replace("/*DATA*/", data).replace("/*CONFIG*/", cfg).replace("<!--SUPABASE_SCRIPT-->", lib)
 open("index.html", "w", encoding="utf-8").write(html.replace("/*RECORTES*/", recortes(False)))   # versión para el Artifact (sin envoltorio)
 
 # Versión autónoma para publicar en una web (GitHub Pages)
 os.makedirs("site", exist_ok=True)
+sb = url if cfg != "null" else ""
+# Política de contenido: la web solo puede hablar con ella misma y con nuestra base de datos, así ningún código ajeno podría sacar datos
+csp = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+       f"connect-src 'self' data: blob: {sb}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'")
 page = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
+        f'<meta http-equiv="Content-Security-Policy" content="{csp}">'
+        '<meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><meta name="referrer" content="no-referrer">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<meta name="theme-color" content="#0b8344"><meta name="mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Truskulus">'
@@ -53,6 +59,7 @@ page = ('<!doctype html><html lang="es"><head><meta charset="utf-8">'
 open("site/index.html", "w", encoding="utf-8").write(page)
 for f in os.listdir("assets/app"):       # icono, instalación en el móvil y copia para cuando no hay cobertura
     shutil.copy("assets/app/" + f, "site/" + f)
+shutil.copy("assets/lib/supabase-2.45.4.js", "site/")      # servida desde aquí: sin terceros que vean quién entra
 # Versión sin servidor (solo para generar la publicación semanal desde la automatización; no se publica)
 os.makedirs("site-local", exist_ok=True)
 local = tpl.replace("/*DATA*/", data).replace("/*CONFIG*/", "null").replace("<!--SUPABASE_SCRIPT-->", "")

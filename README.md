@@ -36,7 +36,7 @@ Cada edición tiene su propio tono con bromas generales (`TONOS` en `template.ht
 
 ## Fotos y escudos
 
-La liga ya no publica las fotos de los jugadores (la API devuelve `photoUrl` vacío desde diciembre). `scrape.py` conserva las imágenes que ya estaban guardadas en `data.json` cuando la liga no da nuevas, y las fotos que suben los propios jugadores desde su ficha (Supabase) tienen prioridad y también salen en las cartas de Instagram. Los archivos de la publicación semanal se guardan 90 días.
+La liga ya no publica las fotos de los jugadores (la API devuelve `photoUrl` vacío desde diciembre). `scrape.py` conserva las imágenes que ya estaban guardadas en `data.json` cuando la liga no da nuevas, y las fotos que suben los propios jugadores desde su ficha (Supabase) tienen prioridad y también salen en las cartas de Instagram. Los archivos de la publicación semanal se guardan 3 días (el repositorio es público).
 
 ## Tu alineación y puntos
 
@@ -117,3 +117,8 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 - **Cerrar una votación antes de tiempo**: `update jornadas set cierre_voto = now() where jornada = N;` Salen las cartas y el aviso, y nadie más puede votar.
 - **Sobre**: cada carta sale boca abajo (`reversoCarta()` en `src/cartas.js`, con los colores de la edición) y se descubre al tocarla. Hasta abrir el sobre, esas cartas no salen en fichas, insignias ni recuentos (`cartasVistas()`).
 - **Jornadas sin cartas**: su página del álbum es un cromo de equipo con todos los que jugaron.
+
+## Seguridad y privacidad
+- **Permisos mínimos** (`supabase/007_permisos_minimos.sql`): sin sesión solo se leen los horarios y qué fichas están ocupadas; con sesión, cada uno escribe lo suyo y nadie puede borrar. Las tablas y funciones nuevas nacen cerradas: hay que dar permisos a mano.
+- **Lesiones**: son datos de salud. Solo en Supabase, nunca en el código ni en archivos del repositorio.
+- **Web**: política de contenido (CSP) que solo permite hablar con la propia web y con Supabase, sin recursos de terceros, y `noindex` para que no salga en buscadores.
