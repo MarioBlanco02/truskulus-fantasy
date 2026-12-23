@@ -454,8 +454,8 @@ function profile(id){
   return `<div class="grab"></div><div class="profile">
     ${(()=>{const r=recorteDe(p),f=`<div class="ficha">${r?`<img src="${r.u}" alt="">`:`<div class="av">${faceOf(p,p.num)}</div>`}<div class="txt"><div><div class="med">${ovrNow(p)}</div><span style="font-weight:700">Media</span></div><div><h2>${p.full}</h2><div style="font-size:15px;font-weight:600">${p.n}, dorsal ${p.num}${p.hot?", en racha":""}</div></div></div></div>`;
       return canEdit(p)?`<label class="avbtn">${f}<span class="btn ghost" style="display:block;margin-top:10px">Cambiar foto</span><input type="file" accept="image/*" data-photo="${p.id}" aria-label="Foto de ${p.n}"></label>`:f})()}
-    <div style="width:100%;text-align:left"><h3>${p.cards.length?(p.cards.length>1?p.cards.length+" cartas esta temporada":"1 carta esta temporada"):"Todavía sin cartas"}</h3>
-    ${p.cards.length?`<div class="cards" style="padding:12px 14px 24px;margin:0 -14px">${[...p.cards].reverse().map(c=>hueco(c.j+":"+p.id)).join("")}</div>`:'<div class="sub">Sale carta para el MVP y el destacado de cada jornada.</div>'}</div>
+    <div style="width:100%;text-align:left"><h3>${cartasVistas(p).length?(cartasVistas(p).length>1?cartasVistas(p).length+" cartas esta temporada":"1 carta esta temporada"):"Todavía sin cartas"}</h3>
+    ${cartasVistas(p).length?`<div class="cards" style="padding:12px 14px 24px;margin:0 -14px">${[...cartasVistas(p)].reverse().map(c=>hueco(c.j+":"+p.id)).join("")}</div>`:'<div class="sub">Sale carta para el MVP y el destacado de cada jornada.</div>'}</div>
     <div class="chipsel" style="justify-content:center">${p.pos.map(x=>`<span class="posdot p-${x}" style="font-size:12px;padding:4px 10px">${POS[x]}</span>`).join("")}</div>
     ${injuryBox(p)}
     <div class="stats"><div class="stat"><b>${money(p.value)}</b><span class="sub">Valor</span></div><div class="stat"><b>${p.pj}</b><span class="sub">Partidos</span></div><div class="stat"><b>${p.j.goles}</b><span class="sub">Goles</span></div><div class="stat"><b>${p.j.asistencias}</b><span class="sub">Asist.</span></div></div>
@@ -464,7 +464,7 @@ function profile(id){
     ${CLOUD&&ME&&ME.player_id===p.id?'<button class="btn ghost" data-act="logout" style="width:100%">Cerrar sesión</button>':""}
     <button class="btn ghost" data-act="close" style="width:100%">Cerrar</button></div>`;
 }
-const cardBadge=p=>p.award?`<span class="posdot" style="background:${p.award.ed.franja};color:${p.award.ed.tinta}">${p.award.ed.label}</span>`:"";
+const cardBadge=p=>p.award&&!(CLOUD&&sobreCerrado(p.award.j))?`<span class="posdot" style="background:${p.award.ed.franja};color:${p.award.ed.tinta}">${p.award.ed.label}</span>`:"";
 const posPills=p=>p.pos.map(x=>`<span class="posdot p-${x}">${POS_CORTO[x]}</span>`).join(" ");
 function pickSheet(i){
   const role=slotRole(i), used=new Set(S.slots.filter((x,j)=>x&&j!==i)), base=BUDGET-(spent()-(S.slots[i]?byId(S.slots[i]).value:0));
@@ -688,8 +688,8 @@ function avisos(){
   }
   if(last&&j>=START_JORNADA&&eventsOpen(j)&&jugue&&!EVENTS.some(e=>e.jornada===j)) out.push({c:"",i:"acta",t:"Apunta las asistencias de la J"+j,d:"Nadie ha anotado asistencias ni tarjetas todavía.",b:"Anotar",a:`data-gotoev="${j}"`,tab:"rank"});
   if(last&&CLOUD&&votesClosed(j)&&now<kickoffOf(j)+(VOTE_DAYS+5)*864e5&&!visto("cartas"+j)){
-    const best=bestOfRound(j), mia=best.find(r=>r.p.id===yo);
-    if(best.length) out.push({c:"verde",i:"carta",t:"Tienes un sobre de la J"+j,d:mia?"Pista: una de las cartas es tuya.":"Ábrelo para ver quién ha sacado carta.",b:"Abrir",a:`data-vercartas="${j}"`,info:true});
+    const best=bestOfRound(j);
+    if(best.length) out.push({c:"verde",i:"carta",t:"Tienes un sobre de la J"+j,d:"Ábrelo para ver quién ha sacado carta.",b:"Abrir",a:`data-vercartas="${j}"`,info:true});
   }
   const me=yo&&byId(yo); if(CLOUD&&me&&!recorteDe(me)&&!S.photos[yo]&&!(DATA.fotos&&DATA.fotos[yo])) out.push({c:"",i:"foto",t:"Sube tu foto",d:"Sin ella, tu carta sale solo con tu dorsal.",b:"Subir",a:`data-player="${yo}"`});
   if(CLOUD&&me&&(instalada()||!guardado("nomovil"))&&!avisosOn()&&(puedeAvisar()||IOS||!instalada())&&/Android|iP(hone|ad|od)/.test(navigator.userAgent)) out.push({c:"verde",i:"campana",t:instalada()?"Activa los avisos":"Instala la app y activa los avisos",d:"Te recordamos hacer tu 7 y votar.",b:"Ver",a:'data-act="movil"'});

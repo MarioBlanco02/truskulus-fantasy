@@ -245,6 +245,29 @@ async function cardImage(r,j,escala=1){
   CARDS.set(key,tarea); return tarea;
 }
 
+/* Reverso: la misma forma y los mismos colores que la carta, sin ninguna pista de a quién le ha tocado */
+async function reversoCarta(j){
+  const ed=editionFor(j), key="reverso|"+j+"|"+ed.label; if(CARDS.has(key)) return CARDS.get(key);
+  const [cr]=await Promise.all([loadImg(DATA.escudos&&DATA.escudos[TEAM_ID]),fuentes()]);
+  const W=CW,H=CH,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.imageSmoothingQuality="high";
+  const metal=grad(g,0,0,W,H,[ed.foil[0],ed.foil[1],ed.foil[3],ed.foil[2],ed.foil[1],ed.foil[0],ed.foil[2]]), cx=W/2, cy=690;
+  silueta(g,W,H,0);g.fillStyle=metal;g.fill();g.save();silueta(g,W,H,24);g.clip();
+  escena(g,W,H,ed,j*53+11,1130);
+  g.fillStyle=ed.franja;g.globalAlpha=.45;g.fillRect(0,0,W,H);g.globalAlpha=1;
+  g.save();g.translate(cx,cy);g.rotate(-.107);g.textAlign="center";g.textBaseline="middle";g.font=`900 118px ${FT}`;g.lineWidth=3;g.strokeStyle=ed.foil[1];g.globalAlpha=.24;      // el nombre del equipo, repetido de fondo
+  for(let i=-8;i<=8;i++) for(let k=-1;k<=1;k++) g.strokeText("TRUSKULUS",k*560+(i%2?280:0),i*124);
+  g.restore();g.textBaseline="alphabetic";
+  silueta(g,W,H,58);g.lineWidth=5;g.strokeStyle=metal;g.stroke();
+  rotulo(g,ed.palabra,cx,118,W-200,190,ed.rotulo,"rgba(0,0,0,.45)");
+  g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=50;g.shadowOffsetY=16;circ(g,cx,cy,308,metal);g.restore();circ(g,cx,cy,286,ed.franja);circ(g,cx,cy,266,metal);
+  if(cr){g.save();g.beginPath();g.arc(cx,cy,256,0,TAU);g.clip();g.drawImage(cr,cx-256,cy-256,512,512);g.restore()}
+  poli(g,[[0,1158],[W,1050],[W,H],[0,H]],ed.franja);poli(g,[[0,1158],[W,1050],[W,1068],[0,1176]],metal);
+  g.textAlign="center";g.fillStyle=ed.tinta;g.font=`900 132px ${FT}`;g.fillText("JORNADA "+j,cx,1262);g.font=`700 40px ${FB}`;g.globalAlpha=.92;g.fillText("Temporada 2026/27",cx,1326);g.globalAlpha=1;
+  destello(g,W,H,.6);textura(g,W,H,j);g.restore();
+  silueta(g,W,H,24);g.lineWidth=3;g.strokeStyle="rgba(0,0,0,.35)";g.stroke();silueta(g,W,H,3);g.strokeStyle="rgba(255,255,255,.55)";g.stroke();
+  const o={url:c.toDataURL("image/webp",.92),canvas:c};CARDS.set(key,o);return o;
+}
+
 /* ── Publicación de Instagram: carrusel 4:5 ── */
 const PW=1080,PH=1350;
 function lienzo(){const c=document.createElement("canvas");c.width=PW*2;c.height=PH*2;const g=c.getContext("2d");g.scale(2,2);g.imageSmoothingQuality="high";return[c,g]}

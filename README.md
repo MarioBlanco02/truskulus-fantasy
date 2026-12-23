@@ -115,3 +115,5 @@ El flujo descarga las actas del domingo, recalcula puntos y valores, guarda la h
 - **Gorros de temporada**: `src/gorros.js` los dibuja sobre el pelo con la posición `g` de `assets/recortes.json` (centro, ancho y giro de la cabeza). Quien sube su propia foto sale sin gorro.
 - **Claves de Supabase**: la web usa la clave pública nueva. `SUPABASE_SERVICE_KEY` debe ser una clave secreta nueva (`sb_secret_...`): las antiguas dejan de valer a finales de 2026.
 - **Cerrar una votación antes de tiempo**: `update jornadas set cierre_voto = now() where jornada = N;` Salen las cartas y el aviso, y nadie más puede votar.
+- **Sobre**: cada carta sale boca abajo (`reversoCarta()` en `src/cartas.js`, con los colores de la edición) y se descubre al tocarla. Hasta abrir el sobre, esas cartas no salen en fichas, insignias ni recuentos (`cartasVistas()`).
+- **Jornadas sin cartas**: su página del álbum es un cromo de equipo con todos los que jugaron.

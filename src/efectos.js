@@ -149,26 +149,33 @@ async function abrirSobre(j){
     if(a==="saltar") salta=true; s.dispatchEvent(new Event("sigue"));
   });
   s.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===s){e.preventDefault();s.dispatchEvent(new Event("sigue"))}});
-  const cargar=(async()=>{for(let i=0;i<cartas.length;i++){listas[i]=(await cardImage(cartas[i].q.r,cartas[i].q.j,1)).url;await new Promise(r=>setTimeout(r))}})();
+  let reverso=""; const cargar=(async()=>{reverso=(await reversoCarta(j)).url;for(let i=0;i<cartas.length;i++){listas[i]=(await cardImage(cartas[i].q.r,cartas[i].q.j,1)).url;await new Promise(r=>setTimeout(r))}})();
   await toque(); if(s.fin) return;
   marcaVisto("cartas"+j); await cargar; if(s.fin) return;
-  if(!salta&&!QUIETO.matches){
+  if(!salta){
     const so=s.querySelector(".sobre"), ti=s.querySelector(".tira"), cu=s.querySelector(".cuerpo"); pie.innerHTML="";
-    vibra([20,30,20,30,40]);
-    await mover(so,[0,-3,3,-4,4,-5,5,0].map(a=>({transform:`rotate(${a}deg) scale(${1+Math.abs(a)/60})`})),{duration:620,easing:"linear"}); if(s.fin) return;
-    s.classList.add("rasga"); confeti({y:.32,n:60,colores:[...ed.foil,"#ffffff"],fuerza:.8});
-    mover(ti,[{transform:"none",opacity:1},{transform:"translate(70%,-190%) rotate(48deg)",opacity:0}],{duration:560});
-    await mover(cu,[{transform:"none",opacity:1},{transform:"translateY(14px)",opacity:1,offset:.35},{transform:"translateY(125%) scale(.92)",opacity:0}],{duration:720,easing:"cubic-bezier(.5,0,.8,.4)"}); if(s.fin) return;
+    if(!QUIETO.matches){
+      vibra([20,30,20,30,40]);
+      await mover(so,[0,-3,3,-4,4,-5,5,0].map(a=>({transform:`rotate(${a}deg) scale(${1+Math.abs(a)/60})`})),{duration:620,easing:"linear"}); if(s.fin) return;
+      s.classList.add("rasga"); confeti({y:.32,n:60,colores:[...ed.foil,"#ffffff"],fuerza:.8});
+      mover(ti,[{transform:"none",opacity:1},{transform:"translate(70%,-190%) rotate(48deg)",opacity:0}],{duration:560});
+      await mover(cu,[{transform:"none",opacity:1},{transform:"translateY(14px)",opacity:1,offset:.35},{transform:"translateY(125%) scale(.92)",opacity:0}],{duration:720,easing:"cubic-bezier(.5,0,.8,.4)"}); if(s.fin) return;
+    }
+    // Cada carta sale boca abajo y espera tu toque. La cara no está en la página hasta media vuelta: así ningún navegador la enseña antes
     for(let i=0;i<cartas.length&&!salta;i++){
-      const{q,k}=cartas[i], e2=ed, h=hitoDe(q.r.p,j), mvp=k===j+":"+best[0].p.id;
-      s.style.setProperty("--luz",e2.luz); s.classList.remove("brilla"); pie.innerHTML="";
-      mesa.innerHTML=`<div class="naipe"><div class="cara"><img src="${listas[i]}" alt=""></div><div class="cara dorsoN"><span class="cardback">${crest(TEAM_ID,TEAM,96)}</span></div></div>`;
-      const n=mesa.firstElementChild;
-      await mover(n,[{transform:"translateY(70%) scale(.35) rotateY(180deg)",opacity:0},{transform:"translateY(0) scale(1) rotateY(180deg)",opacity:1}],{duration:560}); if(s.fin) return;
-      if(mvp) await mover(n,[0,2,-2,3,-3,0].map(a=>({transform:`rotateY(180deg) rotateZ(${a}deg)`})),{duration:620,easing:"linear"}); if(s.fin) return;
-      const g=mover(n,[{transform:"rotateY(180deg) scale(1)"},{transform:"rotateY(80deg) scale(1.13)",offset:.5},{transform:"rotateY(0) scale(1)"}],{duration:mvp?900:700});
-      await pausa(mvp?430:330); if(s.fin) return; s.classList.add("brilla"); vibra(mvp?[30,40,60]:20); confeti({y:.45,n:mvp?170:90,colores:[...(h||e2).foil,...e2.cielo.slice(1)],fuerza:mvp?1.15:.9});
-      await g; if(s.fin) return;
+      const{q,k}=cartas[i], h=hitoDe(q.r.p,j), mvp=k===j+":"+best[0].p.id;
+      s.classList.remove("brilla");
+      mesa.innerHTML=`<div class="flota"><button class="naipe" aria-label="Dar la vuelta a la carta ${i+1} de ${cartas.length}"><img src="${reverso}" alt=""></button></div>`;
+      const n=mesa.querySelector(".naipe"), im=n.firstElementChild;
+      pie.innerHTML=`<b>${cartas.length>1?`Carta ${i+1} de ${cartas.length}`:"Tu carta"}</b><span>¿Quién será?</span><small>Toca para darle la vuelta</small>`;
+      await mover(n,[{transform:"translateY(70%) scale(.35)",opacity:0},{transform:"none",opacity:1}],{duration:560}); if(s.fin) return;
+      await toque(); if(s.fin) return; if(salta) break;
+      n.parentElement.classList.add("quieta"); pie.innerHTML=""; vibra(12);
+      if(mvp) await mover(n,[0,2,-2,3,-3,0].map(a=>({transform:`rotateZ(${a}deg)`})),{duration:560,easing:"linear"}); if(s.fin) return;
+      await mover(n,[{transform:"rotateY(0) scale(1)"},{transform:"rotateY(90deg) scale(1.12)"}],{duration:mvp?380:280,easing:"cubic-bezier(.5,0,.9,.6)"}); if(s.fin) return;
+      im.src=listas[i]; im.alt="Carta de "+q.r.p.n; n.setAttribute("aria-label",im.alt); await im.decode().catch(()=>{}); if(s.fin) return;
+      s.classList.add("brilla"); vibra(mvp?[30,40,60]:20); confeti({y:.45,n:mvp?170:90,colores:[...(h||ed).foil,...ed.cielo.slice(1)],fuerza:mvp?1.15:.9});
+      await mover(n,[{transform:"rotateY(-90deg) scale(1.12)"},{transform:"rotateY(0) scale(1)"}],{duration:mvp?620:480}); if(s.fin) return;
       pie.innerHTML=`<b>${q.r.p.n}</b><span>${h?`¡${h.titulo}! `:""}${motivo(q.r,mvp?0:1,j)}. Media ${ovrAt(q.r.p,q.j)}</span><small>Toca para ${i<cartas.length-1?"ver la siguiente":"terminar"}</small>`;
       await toque(); if(s.fin) return;
       if(!salta) await mover(n,[{transform:"none",opacity:1},{transform:"translateY(-30%) scale(.7)",opacity:0}],{duration:260}); if(s.fin) return;

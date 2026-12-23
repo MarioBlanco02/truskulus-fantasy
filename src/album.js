@@ -5,8 +5,9 @@ function paginasAlbum(){
   const js=PLAYED.map(m=>m.jornada), falta=UPCOMING.length>0;
   return [{t:"Tapa",f:pagTapa},{t:"Plantilla",f:pagPlantilla},...js.map(j=>({t:"J"+j,j,f:()=>pagJornada(j)})),...(seasonDone()?[{t:"Los 7 mejores",f:()=>pagJornada("T"),j:"T"}]:[]),...(falta?[{t:"Por llegar",f:pagFaltan}]:[])];
 }
-const totalCartas=()=>sum(P.map(p=>p.cards.length));
+const totalCartas=()=>sum(P.map(p=>cartasVistas(p).length));
 /* Pegar: cada carta nueva llega suelta y se arrastra a su hueco (o se toca). Lo pegado se recuerda en el móvil */
+const cartasVistas=p=>p.cards.filter(c=>!CLOUD||!sobreCerrado(c.j));      // lo que hay en un sobre sin abrir no se cuenta en ningún sitio
 const pegada=k=>visto("pegada"+k);
 const sinPegar=()=>paginasAlbum().filter(p=>p.j&&(p.j==="T"||votesClosed(p.j)&&!sobreCerrado(p.j))).flatMap(p=>entriesFor(p.j).map(r=>p.j+":"+r.p.id)).filter(k=>!pegada(k));
 const sobreCerrado=j=>j!=="T"&&PLAYED[PLAYED.length-1].jornada===j&&!visto("cartas"+j);
@@ -43,9 +44,9 @@ function pagTapa(){
   return `<button class="hoja tapa" data-pag="${paginaUltima()}" aria-label="Abrir el álbum"><span class="lomo"></span><span class="marco">${crest(TEAM_ID,TEAM,132)}<b>Álbum<br>Truskulus</b><i>Temporada 2026/27</i></span><small>Toca para abrirlo</small></button>`;
 }
 function pagPlantilla(){
-  const r=[...P].sort((a,b)=>b.cards.length-a.cards.length||(Number(a.num)||999)-(Number(b.num)||999)), n=totalCartas();
+  const r=[...P].sort((a,b)=>cartasVistas(b).length-cartasVistas(a).length||(Number(a.num)||999)-(Number(b.num)||999)), n=totalCartas();
   return `<div class="hoja"><div class="faja" style="--fa:var(--cesped);--fb:#fff"><b>LA PLANTILLA</b><span>${n-sinPegar().length+" de "+n+" cartas pegadas"}</span></div>
-    <div class="cromitos">${r.map(p=>`<button class="cromito ${p.cards.length?"":"sin"}" data-player="${p.id}" style="--g:${giroCromo(p.id,3)}deg"><span class="fotoc">${faceOf(p,`<b>${p.num}</b>`)}</span><b>${p.n}</b><span>${p.cards.length?(p.cards.length===1?"1 carta":p.cards.length+" cartas"):"Sin carta"}</span></button>`).join("")}</div></div>`;
+    <div class="cromitos">${r.map(p=>`<button class="cromito ${cartasVistas(p).length?"":"sin"}" data-player="${p.id}" style="--g:${giroCromo(p.id,3)}deg"><span class="fotoc">${faceOf(p,`<b>${p.num}</b>`)}</span><b>${p.n}</b><span>${cartasVistas(p).length?(cartasVistas(p).length===1?"1 carta":cartasVistas(p).length+" cartas"):"Sin carta"}</span></button>`).join("")}</div></div>`;
 }
 function pagJornada(j){
   const T=j==="T", m=!T&&matchOf(j), cerrada=T||votesClosed(j), best=cerrada?entriesFor(j):[], sellado=best.length&&sobreCerrado(j), sueltas=sellado?[]:best.map(r=>j+":"+r.p.id).filter(k=>!pegada(k));
@@ -58,8 +59,12 @@ function pagJornada(j){
     const s=best.map((r,i)=>{const k=j+":"+r.p.id, v=sueltas.includes(k);return `<div class="pegado ${v?"vacio":""}" data-hueco="${k}" style="--g:${giroCromo(r.p.id,T?i:j)}deg">${hueco2(num+i,r.p.n)}${v?"":hueco(k)}</div>`});
     if(best.length===1) s.push(`<div class="pegado">${hueco2(num+1,"Sin carta")}</div>`);
     cuerpo=`<div class="cromos ${T?"siete":""}">${s.join("")}</div>`; texto=porque(j);
-  }else{cuerpo=`<div class="cromos">${[0,1].map(i=>`<div class="pegado">${hueco2(num+i,cerrada?"Sin carta":"?")}</div>`).join("")}</div>`;
-    texto=cerrada?"En esta jornada nadie sacó carta: hacían falta votos o al menos "+CARD_MIN+" puntos.":"Estas cartas salen cuando cierre la votación del MVP: "+fmtClose(j)+"."}
+  }else if(cerrada){                                                            // nadie sacó carta: el hueco es para todo el equipo
+    const js=playedIds(m).map(p=>({p,x:p.log.find(l=>l.m.jornada===j)})).filter(r=>r.x).sort((a,b)=>b.x.pts-a.x.pts);
+    cuerpo=`<div class="equipo" style="--g:${giroCromo(j,2)*.5}deg"><div class="eqd"><b class="eqt">EL EQUIPO</b><div class="eqg">${js.map(({p,x})=>`<button data-player="${p.id}"><span class="fotoe">${faceOf(p,`<b>${p.num}</b>`)}</span><b>${p.n}</b><span>${x.pts} pts</span></button>`).join("")}</div><div class="eqp">${crest(TEAM_ID,TEAM,34)}<span>Truskulus FC</span></div></div></div>`;
+    texto="<b>Cromo de equipo.</b> En esta jornada nadie llegó a "+CARD_MIN+" puntos, así que no hubo cartas y la página es para los "+js.length+" que jugaron."}
+  else{cuerpo=`<div class="cromos">${[0,1].map(i=>`<div class="pegado">${hueco2(num+i,"?")}</div>`).join("")}</div>`;
+    texto="Estas cartas salen cuando cierre la votación del MVP: "+fmtClose(j)+"."}
   const hs=best.length&&!sellado&&!T?best.map(r=>[r,hitoDe(r.p,j)]).filter(x=>x[1]):[];
   return `<div class="hoja"><div class="faja" style="${ed?`--fa:linear-gradient(100deg,${ed.franja} 62%,${ed.cielo[1]});--fb:${ed.tinta}`:"--fa:var(--cesped);--fb:#fff"}"><b>${ed?ed.palabra:"JORNADA "+j}</b><span>${T?"Temporada 2026/27":(ed?"Jornada "+j+", ":"")+dfmt(m.fecha,{day:"numeric",month:"long"})}</span></div>
     ${partido}${cuerpo}${sueltas.length?`<div class="bandeja"><p>Arrastra cada carta a su hueco, o tócala para pegarla.</p><div>${sueltas.map((k,i)=>`<button class="suelta" data-suelta="${k}" style="--i:${i}" aria-label="Pegar la carta de ${cartaDe(k).r.p.n}">${hueco(k).replace(/<button class="cardbtn"([^>]*?) aria-label="[^"]*">/,'<span class="cardbtn"$1>').replace("</button>","</span>")}</button>`).join("")}</div></div></div>`:`<div class="leyendap"><p>${ed&&!T?"<b>Por qué esta edición.</b> ":""}${texto}</p>${hs.map(([r,h])=>`<p><b>${r.p.n}, ${h.titulo}.</b> ${porqueHito(h)}</p>`).join("")}</div></div>`}`;
