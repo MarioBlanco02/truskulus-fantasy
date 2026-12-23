@@ -200,7 +200,7 @@ function silueta(g,W,H,k){                         // esquinas opuestas cortadas
   const c=118-k*.6,r=Math.max(8,46-k);g.beginPath();g.moveTo(k+r,k);g.lineTo(W-k-c,k);g.lineTo(W-k,k+c);g.lineTo(W-k,H-k-r);g.quadraticCurveTo(W-k,H-k,W-k-r,H-k);g.lineTo(k+c,H-k);g.lineTo(k,H-k-c);g.lineTo(k,k+r);g.quadraticCurveTo(k,k,k+r,k);g.closePath();
 }
 const CW=1000,CH=1400,R4K=2.16;      // R4K: carta de 2160×3024 y carrusel de 2160×2700
-const claveCarta=(r,j,escala)=>{const p=r.p,f=S.photos[p.id]||(recorteDe(p)||{u:""}).u,h=hitoDe(p,j);return ["c8",escala,j,p.id,r.x.pts,r.x.goles,r.x.asist,f.length+f.slice(-24),p.value,p.pj,editionFor(j).label,ovrAt(p,j),h?h.n:0,p.cards.length].join("|")};
+const claveCarta=(r,j,escala)=>{const p=r.p,f=S.photos[p.id]||(recorteDe(p)||{u:""}).u,h=hitoDe(p,j);return ["c9",escala,j,p.id,r.x.pts,r.x.goles,r.x.asist,f.length+f.slice(-24),p.value,p.pj,editionFor(j).label,ovrAt(p,j),h?h.n:0,p.cards.length].join("|")};
 async function cardImage(r,j,escala=1){
   const {p,x}=r, ed=editionFor(j), ovr=ovrAt(p,j);
   const key=claveCarta(r,j,escala), hito=hitoDe(p,j);

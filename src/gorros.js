@@ -6,7 +6,7 @@ function peluche(g,x0,x1,y,r,comba){                // banda de pelo blanco: muc
 }
 const corazonito=(g,x,y,s)=>{g.beginPath();g.moveTo(x,y+s*.55);g.bezierCurveTo(x-s*1.1,y-s*.15,x-s*.55,y-s*.85,x,y-s*.3);g.bezierCurveTo(x+s*.55,y-s*.85,x+s*1.1,y-s*.15,x,y+s*.55);g.closePath()};
 const GORROS={
-  navidad(g){                                       // gorro de Papá Noel con la punta caída
+  navidad(g){g.scale(1,.9);                         // gorro de Papá Noel con la punta caída
     g.beginPath();g.moveTo(-.56,.03);g.bezierCurveTo(-.6,-.42,-.3,-.82,.1,-.8);g.bezierCurveTo(.5,-.78,.78,-.42,.8,.02);g.bezierCurveTo(.74,.06,.68,.05,.64,.0);g.bezierCurveTo(.6,-.2,.52,-.32,.44,-.36);g.bezierCurveTo(.54,-.2,.56,-.1,.56,.03);g.closePath();
     g.fillStyle=volumen(g,-.6,.8,["#8f0a16","#d81a2a","#f0384a","#c81324","#8a0914"]);g.fill();
     g.lineWidth=.022;g.strokeStyle="rgba(90,0,10,.45)";g.lineCap="round";for(const a of [[-.3,-.12,-.26,-.46,-.02,-.62],[.44,-.36,.36,-.5,.22,-.58],[.05,-.14,.12,-.36,.3,-.46]]){g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(a[2],a[3],a[4],a[5]);g.stroke()}
@@ -51,7 +51,7 @@ const GORROS={
   }
 };
 function gorro(g,rec,x,y,k,ed){                      // x,y = esquina del retrato; k = píxeles por unidad del retrato
-  const f=GORROS[ed.escena]; if(!f||!rec||!rec.g) return; const [gx,gy,w,a]=rec.g, c=document.createElement("canvas"), u=w*k*1.06, esc=Math.abs(g.getTransform().a)||1, L=u*3*esc;
+  const f=GORROS[ed.escena]; if(!f||!rec||!rec.g) return; const [gx,gy,w,a]=rec.g, c=document.createElement("canvas"), u=w*k*.95, esc=Math.abs(g.getTransform().a)||1, L=u*3*esc;
   c.width=c.height=Math.ceil(L); const h=c.getContext("2d"); h.scale(L/3,L/3); h.translate(1.5,1.9); f(h,ed);
-  g.save(); g.translate(x+gx*k,y+gy*k); g.rotate(a); g.translate(0,w*k*.1); g.shadowColor="rgba(20,5,10,.5)"; g.shadowBlur=u*.07*esc; g.shadowOffsetY=u*.03*esc; g.drawImage(c,-u*1.5,-u*1.9,u*3,u*3); g.restore();
+  g.save(); g.translate(x+gx*k,y+gy*k); g.rotate(a); g.translate(0,w*k*.055); g.shadowColor="rgba(20,5,10,.5)"; g.shadowBlur=u*.07*esc; g.shadowOffsetY=u*.03*esc; g.drawImage(c,-u*1.5,-u*1.9,u*3,u*3); g.restore();
 }
