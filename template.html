@@ -111,8 +111,10 @@ function madrid(day,time){                    // "2026-11-08","17:00:00" → mil
 }
 const matchOf=j=>DATA.partidos.find(x=>x.jornada===j);
 const kickoffOf=j=>JK[j]||madrid(matchOf(j).fecha.slice(0,10),matchOf(j).hora||"17:00:00");
-const voteOpen=j=>!CLOUD||(Date.now()>=kickoffOf(j)&&Date.now()<kickoffOf(j)+VOTE_DAYS*864e5);
-const votesClosed=j=>!CLOUD||Date.now()>=kickoffOf(j)+VOTE_DAYS*864e5;
+let JC={};                         // votaciones cerradas antes de plazo (jornadas.cierre_voto)
+const cierreVoto=j=>JC[j]||kickoffOf(j)+VOTE_DAYS*864e5;
+const voteOpen=j=>!CLOUD||(Date.now()>=kickoffOf(j)&&Date.now()<cierreVoto(j));
+const votesClosed=j=>!CLOUD||Date.now()>=cierreVoto(j);
 const eventsOpen=j=>!CLOUD||(Date.now()>=kickoffOf(j)&&Date.now()<kickoffOf(j)+EVENT_DAYS*864e5);
 const myVote=j=>VOTES.find(v=>v.jornada===j&&v.voter===meRow().id);
 function voteTally(j){
@@ -355,7 +357,7 @@ function viewMarket(){
   <p class="note">El valor de cada jugador sube o baja tras cada partido según su rendimiento. Toca un jugador para ver su ficha, marcarlo como lesionado o cambiar su foto.</p>`;
 }
 const playedIds=m=>P.filter(p=>{const r=(DATA.estadisticas[m.matchId]||[]).find(x=>x.userId===p.id);return r&&r.jugo});
-const fmtClose=j=>new Date(kickoffOf(j)+VOTE_DAYS*864e5).toLocaleDateString("es-ES",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"});
+const fmtClose=j=>new Date(cierreVoto(j)).toLocaleDateString("es-ES",{weekday:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"});
 let BOLETA={j:null,ids:[]};                       // voto en curso: ids en orden (1.º, 2.º y 3.º)
 function votar(id){
   const k=BOLETA.ids.indexOf(id);
@@ -676,7 +678,7 @@ function avisos(){
   const out=[], now=Date.now(), last=PLAYED.length?PLAYED[PLAYED.length-1]:null, j=last&&last.jornada, yo=myPlayerId();
   const jugue=last&&(!CLOUD||playedIds(last).some(p=>p.id===yo));
   if(last&&j>=START_JORNADA&&voteOpen(j)&&!myVote(j)&&(jugue||!VOTE_ONLY_PLAYED)){
-    const r=kickoffOf(j)+VOTE_DAYS*864e5-now, u=CLOUD&&r<864e5;
+    const r=cierreVoto(j)-now, u=CLOUD&&r<864e5;
     out.push({c:u?"rojo":"",i:"voto",t:"Vota al MVP de la J"+j,d:CLOUD?queda(r)+": cierra el "+fmtClose(j)+".":"Elige a los 3 mejores del partido.",b:"Votar",a:`data-openvote="${j}"`,tab:"rank"});
   }
   if(!closed()&&!S.locked){
@@ -861,11 +863,11 @@ document.addEventListener("submit",async e=>{
 });
 async function logout(){await quitarAvisos();await sb.auth.signOut();ME=null;S.slots=[];S.cap=null;S.locked=false;CLAIMED=(await sb.rpc("claimed_players")).data||[];sheet("");render()}
 async function loadCloud(){
-  const[ms,js,ls,u,evs,vts,inj]=await Promise.all([sb.from("members").select("id,player_id,pos,photo"),sb.from("jornadas").select("jornada,kickoff"),
+  const[ms,js,ls,u,evs,vts,inj]=await Promise.all([sb.from("members").select("id,player_id,pos,photo"),sb.from("jornadas").select("jornada,kickoff,cierre_voto"),
     sb.from("lineups").select("member_id,jornada,formation,slots,captain,confirmed"),sb.auth.getUser(),
     sb.from("events").select("jornada,player_id,kind,qty,by_member"),sb.from("votes").select("jornada,voter,first,second,third"),
     sb.from("injuries").select("player_id,since,until")]);
-  EVENTS=evs.data||[]; VOTES=vts.data||[]; INJ=inj.data||[]; JK={}; (js.data||[]).forEach(j=>{JK[j.jornada]=new Date(j.kickoff).getTime()});
+  EVENTS=evs.data||[]; VOTES=vts.data||[]; INJ=inj.data||[]; JK={}; JC={}; (js.data||[]).forEach(j=>{JK[j.jornada]=new Date(j.kickoff).getTime();if(j.cierre_voto)JC[j.jornada]=new Date(j.cierre_voto).getTime()});
   MEMBERS=ms.data||[]; LINEUPS=(ls.data||[]).map(l=>({...l,slots:(l.slots||[]).map(x=>x||null)}));
   const k=(js.data||[]).find(j=>j.jornada===NEXT.jornada); if(k){NEXT.when=new Date(k.kickoff);NEXT.horaOk=true}
   S.photos={}; MEMBERS.forEach(m=>{if(m.photo)S.photos[m.player_id]=m.photo});

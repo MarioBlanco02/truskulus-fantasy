@@ -20,7 +20,7 @@ const [events, votes, injuries, jornadas, members] = await Promise.all([
   tabla("events", "jornada,player_id,kind,qty,by_member"),
   tabla("votes", "jornada,voter,first,second,third"),
   tabla("injuries", "player_id,since,until"),
-  tabla("jornadas", "jornada,kickoff"),
+  tabla("jornadas", "jornada,kickoff,cierre_voto"),
   tabla("members", "player_id,photo"),                 // fotos que han subido los propios jugadores
 ]);
 
@@ -36,7 +36,7 @@ const resultado = await page.evaluate(async ({ events, votes, injuries, jornadas
   VOTES = votes;
   members.forEach((x) => { if (x.photo) S.photos[x.player_id] = x.photo; });
   if (injuries.length) INJ = injuries;
-  JK = {}; jornadas.forEach((j) => { JK[j.jornada] = new Date(j.kickoff).getTime(); });
+  JK = {}; jornadas.forEach((j) => { JK[j.jornada] = new Date(j.kickoff).getTime(); if (j.cierre_voto) JC[j.jornada] = new Date(j.cierre_voto).getTime(); });
   compute();
   const cerradas = PLAYED.map((m) => m.jornada).filter((j) => votesClosed(j) && bestOfRound(j).length);
   if (!cerradas.length) return null;
